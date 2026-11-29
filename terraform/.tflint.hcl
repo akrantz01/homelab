@@ -4,19 +4,19 @@ config {
 
 plugin "terraform" {
   enabled = true
-  version = "0.12.0"
+  version = "0.17.0"
   source  = "github.com/terraform-linters/tflint-ruleset-terraform"
 }
 
 plugin "aws" {
   enabled = true
-  version = "0.40.0"
+  version = "0.50.0"
   source  = "github.com/terraform-linters/tflint-ruleset-aws"
 }
 
 plugin "google" {
   enabled = true
-  version = "0.35.0"
+  version = "0.41.0"
   source  = "github.com/terraform-linters/tflint-ruleset-google"
 }
 
