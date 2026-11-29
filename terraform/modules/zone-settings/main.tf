@@ -55,5 +55,5 @@ resource "cloudflare_zone_setting" "setting" {
 resource "cloudflare_ct_alerting" "alerting" {
   zone_id = var.zone_id
   enabled = var.certificate_transparency.enabled
-  emails  = var.certificate_transparency.enabled ? var.certificate_transparency.emails : []
+  emails  = var.certificate_transparency.enabled ? var.certificate_transparency.emails : null
 }
