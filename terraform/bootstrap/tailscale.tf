@@ -1,5 +1,12 @@
 locals {
-  tailscale_scopes           = ["auth_keys", "devices:core:read", "federated_keys", "feature_settings", "policy_file"]
+  tailscale_scopes = [
+    "auth_keys",
+    "devices:core:read",
+    "federated_keys",
+    "feature_settings",
+    "networking_settings",
+    "policy_file"
+  ]
   tailscale_read_only_scopes = [for scope in local.tailscale_scopes : endswith(scope, ":read") ? scope : "${scope}:read"]
 
   tailscale_tags = ["tag:tailfed"]
