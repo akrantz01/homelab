@@ -73,6 +73,7 @@ resource "google_service_account_iam_member" "apply_workload_identity" {
 
 resource "google_project_iam_member" "apply" {
   for_each = toset([
+    "roles/compute.admin",
     "roles/iam.serviceAccountAdmin",
     "roles/iam.workloadIdentityPoolAdmin",
     "roles/resourcemanager.projectIamAdmin",
