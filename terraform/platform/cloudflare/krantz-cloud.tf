@@ -36,3 +36,44 @@ resource "cloudflare_ruleset" "krantz_cloud_firewall" {
     },
   ]
 }
+
+locals {
+  krantz_cloud_records = {
+    "dkim-wildcard" = {
+      type    = "TXT"
+      name    = "*._domainkey.krantz.cloud"
+      content = "v=DKIM1; p="
+    }
+    "placeholder-apex" = {
+      type    = "AAAA"
+      name    = "krantz.cloud"
+      content = "100::"
+      proxied = true
+    }
+    "placeholder-www" = {
+      type    = "AAAA"
+      name    = "www.krantz.cloud"
+      content = "100::"
+      proxied = true
+    }
+  }
+}
+
+resource "cloudflare_dns_record" "krantz_cloud" {
+  for_each = local.krantz_cloud_records
+
+  zone_id = cloudflare_zone.zone["krantz.cloud"].id
+  type    = each.value.type
+  name    = each.value.name
+  content = each.value.type == "TXT" ? "\"${each.value.content}\"" : each.value.content
+  proxied = try(each.value.proxied, false)
+  comment = try(each.value.comment, null)
+  ttl     = 1
+}
+
+module "krantz_cloud_email" {
+  source  = "../../modules/zone-email"
+  zone_id = cloudflare_zone.zone["krantz.cloud"].id
+
+  dmarc = "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;"
+}
