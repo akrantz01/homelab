@@ -111,21 +111,6 @@ locals {
       content = "did=did:plc:zfg3l3jcgrldg6lieewwtgwp"
       comment = "Bluesky Handle verification"
     }
-    "dkim-cf2024-1" = {
-      type    = "TXT"
-      name    = "cf2024-1._domainkey.krantz.dev"
-      content = "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiweykoi+o48IOGuP7GR3X0MOExCUDY/BCRHoWBnh3rChl7WhdyCxW3jgq1daEjPPqoi7sJvdg5hEQVsgVRQP4DcnQDVjGMbASQtrY4WmB1VebF+RPJB2ECPsEDTpeiI5ZyUAwJaVX7r6bznU67g7LvFq35yIo4sdlmtZGV+i0H4cpYH9+3JJ78k\" \"m4KXwaf9xUJCWF6nxeD+qG6Fyruw1Qlbds2r85U9dkNDVAS3gioCvELryh1TxKGiVTkg4wqHTyHfWsp7KD3WQHYJn0RyfJJu6YEmL77zonn7p2SRMvTMP3ZEXibnC9gz3nnhR6wcYL8Q7zXypKTMD58bTixDSJwIDAQAB"
-    }
-    "dkim-dkim" = {
-      type    = "TXT"
-      name    = "dkim._domainkey.krantz.dev"
-      content = "v=DKIM1;k=rsa;t=s;s=email;p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvzmwrTBKWi4HTDbcXH9/MTlcgl/xe72eLgVg7z5GoPIhNBF+EVTCsMhGNohQXizSnkv2gpSePdBKMXq5Z7sneZrX0cbZLame+uD7xKQglfJvUqZH+mLwwJTeJHUXksQ3oWKRjKZrEa1wHTXh55AcUh03CEpBQo++66yYHT658muyu0xvfu/C5T+\" \"NQ0VdETTM6zqLzyXUNhF1OP54sIMsw2JkqyO56yzsCI0jQCkuBWTkNCovn+MZNG+e/gD04vkEK1b9MIOU3aOeUif3pgISapu5dsX4quwp8jKBXNbMblel7qm0XnVkcu62cA69mEBOfrFkIVhFvRvMaptplmOI7wIDAQAB"
-    }
-    "dkim-mailo-automated" = {
-      type    = "TXT"
-      name    = "mailo._domainkey.automated.krantz.dev"
-      content = "k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAssgyG3FHulKBYwARqrqnHzmkYvM80CPQJxo8joGIztoGntxEh/nWm1q41jHPLmow6hE7RrUQUmX39gExx/nVSafnyqJN5klDwzTsFkFdpJeJ3OKvDthTxWaEDOosVKfKvRenM3zGfe+mMH6M3dl7obdxNMw3GCl5qPQmyOnVTpprVGY3RsGe8Rq2sX9Fun/2Q896jebnT8\" \"1Evgpz/JGPRuk70at1vOKpuyoCf/MxWHXE5uqEmcv71pHfkBMomPT5R5KxcTMhBa6zGVpqboLXS13zmTpsGhl8qCHGc2Z6w8O3IuyRoojtkMFkBIT7UmWXH4I1UcZtN0QBzaLuzQdIQwIDAQAB"
-    }
     "google-verification-1" = {
       type    = "TXT"
       name    = "krantz.dev"
