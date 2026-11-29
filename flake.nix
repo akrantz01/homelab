@@ -25,7 +25,7 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     tailfed = {
-      url = "github:akrantz01/tailfed/v1.2.0";
+      url = "github:akrantz01/tailfed/v2.1.0";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     tangled = {
