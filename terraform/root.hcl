@@ -17,6 +17,14 @@ remote_state {
     encrypt      = true
     use_lockfile = true
   }
+  encryption = {
+    key_provider       = "aws_kms"
+    kms_key_id         = local.secrets.state.encryption_key
+    key_spec           = "AES_256"
+    region             = local.secrets.regions.aws
+    encryption_context = { repository = "akrantz01/homelab" }
+    enforced           = true
+  }
 }
 
 terraform {
