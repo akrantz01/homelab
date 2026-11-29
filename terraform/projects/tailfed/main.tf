@@ -12,7 +12,7 @@ terraform {
 }
 
 module "project" {
-  source = "../../modules/project"
+  source = "../../modules/project/core"
 
   providers = {
     aws    = aws
@@ -22,14 +22,24 @@ module "project" {
   repository = "tailfed"
   refs       = ["refs/heads/main", "refs/tags/*"]
 
-  policies = {
-    Artifacts = data.aws_iam_policy_document.project_artifacts.json
-  }
-
   github_oidc_provider_arn = var.github_oidc_provider_arn
   state_bucket             = var.state_bucket
   state_policy_arn         = var.state_policy_arn
   boundary_policy_arn      = var.boundary_policy_arn
+}
+
+module "aws" {
+  source = "../../modules/project/aws"
+
+  providers = {
+    aws = aws
+  }
+
+  project = module.project
+
+  policies = {
+    Artifacts = data.aws_iam_policy_document.project_artifacts.json
+  }
 }
 
 data "aws_iam_policy_document" "project_artifacts" {

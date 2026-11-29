@@ -16,5 +16,10 @@ data "github_repository" "project" {
 }
 
 locals {
+  name      = "Project${replace(title(replace(var.repository, "/[_-]/", " ")), " ", "")}"
   state_key = "projects/${var.repository}/target/terraform.tfstate"
+  subjects = concat(
+    [for ref in var.refs : "repo:${data.github_repository.project.full_name}:ref:${ref}"],
+    [for environment in var.environments : "repo:${data.github_repository.project.full_name}:environment:${environment}"],
+  )
 }

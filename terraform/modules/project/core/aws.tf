@@ -3,7 +3,7 @@ locals {
 }
 
 resource "aws_iam_role" "project" {
-  name        = "Project${replace(title(replace(var.repository, "/[_-]/", " ")), " ", "")}"
+  name        = local.name
   path        = "/projects/"
   description = "Deploys resources from the ${data.github_repository.project.full_name} repository on GitHub"
 
@@ -35,28 +35,12 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values = concat(
-        [for ref in var.refs : "repo:${data.github_repository.project.full_name}:ref:${ref}"],
-        [for environment in var.environments : "repo:${data.github_repository.project.full_name}:environment:${environment}"],
-      )
+      values   = local.subjects
     }
   }
 }
 
-resource "aws_iam_role_policy" "project" {
-  for_each = var.policies
-
-  name   = each.key
-  role   = aws_iam_role.project.id
-  policy = each.value
-}
-
-resource "aws_iam_role_policies_exclusive" "project" {
-  role_name    = aws_iam_role.project.name
-  policy_names = [for policy in aws_iam_role_policy.project : policy.name]
-}
-
-resource "aws_iam_role_policy_attachments_exclusive" "project" {
-  role_name   = aws_iam_role.project.name
-  policy_arns = concat([var.state_policy_arn], var.policy_arns)
+resource "aws_iam_role_policy_attachment" "state" {
+  role       = aws_iam_role.project.name
+  policy_arn = var.state_policy_arn
 }
