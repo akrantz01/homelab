@@ -21,14 +21,14 @@ resource "cloudflare_ruleset" "krantz_dev_redirects" {
     },
     {
       description = "Redirect www.krantz.dev to krantz.dev"
-      expression  = "(http.request.full_uri wildcard r\"https://www.krantz.dev/*\")"
+      expression  = "http.host eq \"www.krantz.dev\""
       action      = "redirect"
       action_parameters = {
         from_value = {
           status_code           = 301
-          preserve_query_string = false
+          preserve_query_string = true
           target_url = {
-            expression = "wildcard_replace(http.request.full_uri, r\"https://www.krantz.dev/*\", r\"https://krantz.dev/$${1}\")"
+            expression = "concat(\"https://krantz.dev\", http.request.uri.path)"
           }
         }
       }

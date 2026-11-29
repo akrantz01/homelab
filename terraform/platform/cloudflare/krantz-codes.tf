@@ -6,15 +6,15 @@ resource "cloudflare_ruleset" "krantz_codes_redirects" {
 
   rules = [
     {
-      description = "Redirect from WWW to root"
-      expression  = "(http.request.full_uri wildcard r\"https://www.*\")"
+      description = "Redirect www.krantz.codes to krantz.codes"
+      expression  = "http.host eq \"www.krantz.codes\""
       action      = "redirect"
       action_parameters = {
         from_value = {
           status_code           = 301
-          preserve_query_string = false
+          preserve_query_string = true
           target_url = {
-            expression = "wildcard_replace(http.request.full_uri, r\"https://www.*\", r\"https://$${1}\")"
+            expression = "concat(\"https://krantz.codes\", http.request.uri.path)"
           }
         }
       }
