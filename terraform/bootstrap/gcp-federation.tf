@@ -75,6 +75,7 @@ resource "google_project_iam_member" "apply" {
   for_each = toset([
     "roles/compute.admin",
     "roles/iam.serviceAccountAdmin",
+    "roles/iam.serviceAccountUser",
     "roles/iam.workloadIdentityPoolAdmin",
     "roles/resourcemanager.projectIamAdmin",
     "roles/serviceusage.serviceUsageAdmin",
