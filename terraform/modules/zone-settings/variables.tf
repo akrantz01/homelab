@@ -14,5 +14,9 @@ variable "certificate_transparency" {
     enabled = bool
     emails  = optional(list(string), [])
   })
+  default = {
+    enabled = true
+    emails  = []
+  }
   description = "Whether to enable certificate transparency alerts for the zone and the recipients"
 }
