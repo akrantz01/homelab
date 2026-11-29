@@ -1,5 +1,5 @@
 locals {
-  cloudflare_permissions = ["DNS", "Page Rules", "SSL and Certificates", "Zone", "Zone Settings"]
+  cloudflare_permissions = ["Config Settings", "DNS", "Dynamic URL Redirects", "SSL and Certificates", "Zone", "Zone Settings", "Zone Transform Rules", "Zone WAF"]
 
   cloudflare_zones = jsonencode({
     "com.cloudflare.api.account.${var.cloudflare_account_id}" = {
