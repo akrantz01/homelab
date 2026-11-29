@@ -1,5 +1,9 @@
 terraform {
   required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "6.73.0"
+    }
     google = {
       source  = "hashicorp/google"
       version = "8.12.0"
@@ -71,4 +75,15 @@ module "tailfed" {
       }
     }
   }
+}
+
+data "tailscale_device" "tailfed" {
+  hostname = module.tailfed.instance_name
+  wait_for = "5m"
+}
+
+resource "aws_iam_openid_connect_provider" "tailfed" {
+  url = "https://${data.tailscale_device.tailfed.name}"
+
+  client_id_list = ["sts.amazonaws.com"]
 }
