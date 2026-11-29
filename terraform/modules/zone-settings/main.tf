@@ -15,6 +15,8 @@ locals {
     automatic_https_rewrites = "on"
     brotli                   = "on"
     browser_check            = "on"
+    browser_cache_ttl        = 21600
+    challenge_ttl            = 1800
     early_hints              = "on"
     email_obfuscation        = "on"
     hotlink_protection       = "on"
@@ -35,10 +37,12 @@ locals {
         preload            = true
       }
     }
-    security_level = "medium"
-    ssl            = "strict"
-    tls_1_3        = "zrt"
-    websockets     = "on"
+    security_level  = "medium"
+    ssl             = "strict"
+    tls_1_2_only    = "off"
+    tls_1_3         = "zrt"
+    tls_client_auth = "off"
+    websockets      = "on"
   }
 
   settings = merge(local.defaults, var.overrides)
