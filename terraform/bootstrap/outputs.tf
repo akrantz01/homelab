@@ -18,6 +18,14 @@ output "project_state_policy_arn" {
   description = "The ARN of the policy granting projects access to their Terraform state"
 }
 
+output "github_workload_identity_pool" {
+  value = {
+    id   = google_iam_workload_identity_pool.github.workload_identity_pool_id
+    name = google_iam_workload_identity_pool.github.name
+  }
+  description = "The GCP workload identity pool for GitHub Actions"
+}
+
 output "project_boundary_policy_arn" {
   value       = aws_iam_policy.project_boundary.arn
   description = "The ARN of the permissions boundary for project roles"

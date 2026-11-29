@@ -63,3 +63,25 @@ resource "github_actions_environment_variable" "aws_role" {
   variable_name = "AWS_ROLE_ARN"
   value         = aws_iam_role.apply.arn
 }
+
+resource "github_actions_variable" "gcp_workload_identity_provider" {
+  repository = data.github_repository.source.name
+
+  variable_name = "GCP_WORKLOAD_IDENTITY_PROVIDER"
+  value         = google_iam_workload_identity_pool_provider.homelab.name
+}
+
+resource "github_actions_variable" "gcp_service_account" {
+  repository = data.github_repository.source.name
+
+  variable_name = "GCP_SERVICE_ACCOUNT"
+  value         = google_service_account.plan.email
+}
+
+resource "github_actions_environment_variable" "gcp_service_account" {
+  repository = data.github_repository.source.name
+
+  environment   = github_repository_environment.production.environment
+  variable_name = "GCP_SERVICE_ACCOUNT"
+  value         = google_service_account.apply.email
+}
