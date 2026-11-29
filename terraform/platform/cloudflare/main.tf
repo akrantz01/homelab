@@ -20,8 +20,7 @@ locals {
 
   zones = {
     "alexkrantz.com" = {
-      dnssec                   = true
-      certificate_transparency = false
+      dnssec = true
       settings = {
         "0rtt"          = "off"
         always_online   = "off"
@@ -34,8 +33,7 @@ locals {
       }
     }
     "krantz.cloud" = {
-      dnssec                   = false
-      certificate_transparency = false
+      dnssec = false
       settings = {
         "0rtt"             = "off"
         always_online      = "off"
@@ -47,15 +45,13 @@ locals {
       }
     }
     "krantz.codes" = {
-      dnssec                   = true
-      certificate_transparency = true
+      dnssec = true
       settings = {
         hotlink_protection = "off"
       }
     }
     "krantz.dev" = {
-      dnssec                   = true
-      certificate_transparency = true
+      dnssec = true
       settings = {
         always_online     = "off"
         browser_cache_ttl = 86400
@@ -64,16 +60,14 @@ locals {
       }
     }
     "krantz.social" = {
-      dnssec                   = true
-      certificate_transparency = true
+      dnssec = true
       settings = {
         hotlink_protection = "off"
         security_header    = local.hsts_disabled
       }
     }
     "krantz.to" = {
-      dnssec                   = false
-      certificate_transparency = false
+      dnssec = false
       settings = {
         always_online      = "off"
         hotlink_protection = "off"
@@ -109,7 +103,7 @@ module "settings" {
   zone_id   = cloudflare_zone.zone[each.key].id
   overrides = each.value.settings
   certificate_transparency = {
-    enabled = each.value.certificate_transparency
+    enabled = true
     emails  = ["alex@krantz.dev"]
   }
 }
