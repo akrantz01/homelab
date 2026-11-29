@@ -28,7 +28,7 @@ resource "tailscale_federated_identity" "tailfed" {
 module "tailfed" {
   source = "github.com/akrantz01/tailfed//terraform/gcp?ref=main"
 
-  project        = data.google_project.current.id
+  project        = data.google_project.current.project_id
   server_version = "nightly"
 
   tailscale_client_id = tailscale_federated_identity.tailfed.id
