@@ -10,6 +10,9 @@
 
     nixpkgs-nginx.url = "github:akrantz01/nixpkgs/0bb8272318b4ca41bf0edc6224df3e3e3046b70d";
 
+    # Duplicate because I don't have the time to deal with upgrading every application
+    nixpkgs-tf.url = "github:NixOS/nixpkgs/nixos-unstable";
+
     flake-compat.url = "github:edolstra/flake-compat";
 
     disko = {
@@ -48,32 +51,40 @@
     disko,
     nixpkgs,
     nixpkgs-unstable,
+    nixpkgs-tf,
     nixos-anywhere,
     ...
   }: let
     system = "x86_64-linux";
     pkgs = import nixpkgs {inherit system;};
     pkgs-unstable = import nixpkgs-unstable {inherit system;};
+    pkgs-tf = import nixpkgs-tf {inherit system;};
+
+    terragrunt = pkgs-tf.terragrunt.overrideAttrs (prev: {
+      version = "1.2.3";
+      src = prev.src.override {hash = "sha256-ApOe11aLVVbBipwtGHV0a9XJKPjjmM0iJF3sOyUyyno=";};
+      vendorHash = "sha256-JHosTB6gytQuo2TfuBuNRgC+4Kmj1Oo/YImlm6EEmj4=";
+    });
   in {
     nixosConfigurations = import ./hosts inputs;
 
     devShells.${system}.default = pkgs.mkShell {
-      packages = with pkgs-unstable; [
-        alejandra
-        bashInteractive
-        copier
-        disko.packages.${system}.default
-        just
-        opentofu
-        nix-diff
-        nixos-anywhere.packages.${system}.default
-        nixos-rebuild
-        ssh-to-age
-        sops
-        terragrunt
-        tflint
-        yamllint
-      ];
+      packages =
+        (with pkgs-unstable; [
+          alejandra
+          bashInteractive
+          copier
+          disko.packages.${system}.default
+          just
+          nix-diff
+          nixos-anywhere.packages.${system}.default
+          nixos-rebuild
+          ssh-to-age
+          sops
+          tflint
+          yamllint
+        ])
+        ++ [pkgs-tf.opentofu terragrunt];
 
       shellHook = ''
         alias j=just
