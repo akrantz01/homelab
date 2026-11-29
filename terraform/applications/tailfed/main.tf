@@ -15,16 +15,12 @@ terraform {
   }
 }
 
-locals {
-  tags = ["tag:tailfed"]
-}
-
 data "google_project" "current" {}
 
 resource "tailscale_federated_identity" "tailfed" {
   description = "tailfed"
   scopes      = ["auth_keys"]
-  tags        = local.tags
+  tags        = [var.tailscale_tag]
   issuer      = "https://accounts.google.com"
   subject     = module.tailfed.service_account_unique_id
 }
@@ -37,7 +33,7 @@ module "tailfed" {
 
   tailscale_client_id = tailscale_federated_identity.tailfed.id
   tailscale_audience  = tailscale_federated_identity.tailfed.audience
-  tailscale_tags      = local.tags
+  tailscale_tags      = [var.tailscale_tag]
 
   ssh_via_iap = true
 
