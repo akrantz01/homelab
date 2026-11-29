@@ -19,7 +19,7 @@ locals {
 
 resource "cloudflare_account_token" "plan" {
   account_id = var.cloudflare_account_id
-  name       = "GitHub Actions - akrantz01 homelab - plan"
+  name       = "GitHub Actions - akrantz01/homelab - plan"
 
   policies = [
     {
@@ -32,7 +32,7 @@ resource "cloudflare_account_token" "plan" {
 
 resource "cloudflare_account_token" "apply" {
   account_id = var.cloudflare_account_id
-  name       = "GitHub Actions - akrantz01 homelab - apply"
+  name       = "GitHub Actions - akrantz01/homelab - apply"
 
   policies = [
     {
