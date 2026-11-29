@@ -16,7 +16,7 @@ output "state_bucket" {
 output "state_encryption_key" {
   value = {
     arn   = aws_kms_key.state.arn
-    alias = aws_kms_alias.state.name
+    alias = aws_kms_alias.state.arn
   }
   description = "The KMS key encrypting Terraform state and plans"
 }

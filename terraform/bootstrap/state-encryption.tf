@@ -14,6 +14,13 @@ resource "aws_kms_key" "state" {
 resource "aws_kms_alias" "state" {
   name          = "alias/terraform-state"
   target_key_id = aws_kms_key.state.key_id
+
+  lifecycle {
+    postcondition {
+      condition     = self.arn == var.state_encryption_key
+      error_message = "State encryption key must be updated in SOPS"
+    }
+  }
 }
 
 resource "aws_kms_key_policy" "state" {

@@ -26,5 +26,6 @@ exclude {
 
 inputs = {
   state_bucket          = include.root.locals.secrets.state.bucket
+  state_encryption_key  = include.root.locals.secrets.state.encryption_key
   cloudflare_account_id = include.root.locals.secrets.cloudflare.account_id
 }
