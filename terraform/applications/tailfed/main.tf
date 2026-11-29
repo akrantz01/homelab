@@ -26,10 +26,10 @@ resource "tailscale_federated_identity" "tailfed" {
 }
 
 module "tailfed" {
-  source = "github.com/akrantz01/tailfed//terraform/gcp?ref=main"
+  source = "github.com/akrantz01/tailfed//terraform/gcp?ref=v2.1.0"
 
   project        = data.google_project.current.project_id
-  server_version = "nightly"
+  server_version = "2.1.0"
 
   tailscale_client_id = tailscale_federated_identity.tailfed.id
   tailscale_audience  = tailscale_federated_identity.tailfed.audience
