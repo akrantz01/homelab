@@ -27,7 +27,7 @@ locals {
     "dkim-dkim" = {
       type    = "TXT"
       name    = "dkim._domainkey.alexkrantz.com"
-      content = "v=DKIM1;k=rsa;t=s;s=email;p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3h0c5/auhqi9YJ5+FBNRMDii7NTgqJP6TO+BGNIjAYv+W678u6r2USHJUEcMLQKwHW8PNYbVYwktWgeck07RaSkixKLv6q+uOpty/IV9Xzp9eu06OzwIgxf+ukKxOqgzz4BTalx/M3SBQD/qVsvKkM1ARcjaujMqT2wdp1TmRAk8VnNzcCTEdSRxeCF6sniwMKrhwT1abdr/SduiXcBbe0DAYEdWrTNFn2LR66DC/uuuNILfY9wxwNsEw0aco2N43yLmNaPS0UVHgyCoUuzTXkZB90BfW7r+RKm7qBCm0XijWmQ0byfn966uI2C8fUkOMKfSsyNx9VTsZkOjlTE3bwIDAQAB"
+      content = "v=DKIM1;k=rsa;t=s;s=email;p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3h0c5/auhqi9YJ5+FBNRMDii7NTgqJP6TO+BGNIjAYv+W678u6r2USHJUEcMLQKwHW8PNYbVYwktWgeck07RaSkixKLv6q+uOpty/IV9Xzp9eu06OzwIgxf+ukKxOqgzz4BTalx/M3SBQD/qVsvKkM1ARcjaujMqT2wdp1TmRAk8VnNzcCTEdSR\" \"xeCF6sniwMKrhwT1abdr/SduiXcBbe0DAYEdWrTNFn2LR66DC/uuuNILfY9wxwNsEw0aco2N43yLmNaPS0UVHgyCoUuzTXkZB90BfW7r+RKm7qBCm0XijWmQ0byfn966uI2C8fUkOMKfSsyNx9VTsZkOjlTE3bwIDAQAB"
     }
     "google-verification-1" = {
       type    = "TXT"

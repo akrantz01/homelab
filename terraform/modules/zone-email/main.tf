@@ -62,7 +62,7 @@ resource "cloudflare_dns_record" "record" {
   zone_id  = var.zone_id
   type     = each.value.type
   name     = each.value.name
-  content  = each.value.type == "TXT" ? "\"${each.value.content}\"" : each.value.content
+  content  = each.value.type == "TXT" ? "\"${join("\" \"", regexall(".{1,255}", each.value.content))}\"" : each.value.content
   priority = try(each.value.priority, null)
   comment  = try(each.value.comment, null)
   ttl      = 1
