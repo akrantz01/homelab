@@ -85,3 +85,18 @@ resource "github_actions_environment_variable" "gcp_service_account" {
   variable_name = "GCP_SERVICE_ACCOUNT"
   value         = google_service_account.apply.email
 }
+
+resource "github_actions_secret" "cloudflare_api_token" {
+  repository = data.github_repository.source.name
+
+  secret_name = "CLOUDFLARE_API_TOKEN"
+  value       = cloudflare_account_token.plan.value
+}
+
+resource "github_actions_environment_secret" "cloudflare_api_token" {
+  repository = data.github_repository.source.name
+
+  environment = github_repository_environment.production.environment
+  secret_name = "CLOUDFLARE_API_TOKEN"
+  value       = cloudflare_account_token.apply.value
+}

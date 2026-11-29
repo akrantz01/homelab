@@ -4,6 +4,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "6.73.0"
     }
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "5.29.0"
+    }
     github = {
       source  = "integrations/github"
       version = "6.13.0"

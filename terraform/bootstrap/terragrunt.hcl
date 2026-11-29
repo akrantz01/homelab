@@ -7,6 +7,10 @@ include "provider_aws" {
   path = find_in_parent_folders("providers/aws.hcl")
 }
 
+include "provider_cloudflare" {
+  path = find_in_parent_folders("providers/cloudflare.hcl")
+}
+
 include "provider_google" {
   path = find_in_parent_folders("providers/google.hcl")
 }
@@ -21,5 +25,6 @@ exclude {
 }
 
 inputs = {
-  state_bucket = include.root.locals.secrets.state.bucket
+  state_bucket          = include.root.locals.secrets.state.bucket
+  cloudflare_account_id = include.root.locals.secrets.cloudflare.account_id
 }
