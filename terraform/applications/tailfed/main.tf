@@ -1,29 +1,74 @@
-# TODO: re-enable with tailfed v2 on GCP
-# module "tailfed" {
-#   # tflint-ignore: terraform_module_pinned_source
-#   source = "github.com/akrantz01/tailfed//terraform?ref=v1.2.0"
-#   providers = {
-#     aws.release = aws.us_east_1
-#   }
-#
-#   region = var.aws_region
-#
-#   release_version = "nightly"
-#
-#   tailscale_tailnet  = var.tailscale_tailnet
-#   tailscale_auth_key = aws_ssm_parameter.auth_key.arn
-#
-#   tailscale_oauth = {
-#     client_id     = aws_ssm_parameter.oauth_client_id.arn
-#     client_secret = aws_ssm_parameter.oauth_client_secret.arn
-#   }
-#
-#   domain = {
-#     name        = local.domain
-#     certificate = aws_acm_certificate.domain.arn
-#   }
-#
-#   execution_role_policies = {
-#     Secrets = data.aws_iam_policy_document.secrets_access.json
-#   }
-# }
+terraform {
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "8.12.0"
+    }
+    tailscale = {
+      source  = "tailscale/tailscale"
+      version = "0.30.0"
+    }
+  }
+}
+
+locals {
+  tags = ["tag:tailfed"]
+}
+
+data "google_project" "current" {}
+
+resource "tailscale_federated_identity" "tailfed" {
+  description = "tailfed"
+  scopes      = ["auth_keys"]
+  tags        = local.tags
+  issuer      = "https://accounts.google.com"
+  subject     = module.tailfed.service_account_unique_id
+}
+
+module "tailfed" {
+  source = "github.com/akrantz01/tailfed//terraform/gcp?ref=main"
+
+  project        = data.google_project.current.id
+  server_version = "nightly"
+
+  tailscale_client_id = tailscale_federated_identity.tailfed.id
+  tailscale_audience  = tailscale_federated_identity.tailfed.audience
+  tailscale_tags      = local.tags
+
+  ssh_via_iap = true
+
+  settings = {
+    log-level = "info"
+
+    signing = {
+      backend = "file"
+      file = {
+        paths = [
+          {
+            path     = "/var/lib/tailfed-server/es256.pem"
+            generate = "ES256"
+          },
+          {
+            path     = "/var/lib/tailfed-server/rs256.pem"
+            generate = "RS256"
+          }
+        ]
+      }
+    }
+
+    token = {
+      default-profile = "default"
+      profiles = {
+        default = {
+          audience = "tailfed"
+          validity = "5m"
+        }
+
+        aws = {
+          audience = "sts.amazonaws.com"
+          validity = "1h"
+        }
+      }
+    }
+  }
+}
