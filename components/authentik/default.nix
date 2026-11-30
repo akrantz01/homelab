@@ -13,7 +13,7 @@
 
   commonEnvironment = lib.attrsets.mergeAttrsList [
     {
-      AUTHENTIK_POSTGRESQL__HOST = "";
+      AUTHENTIK_POSTGRESQL__HOST = "/run/postgresql";
       AUTHENTIK_POSTGRESQL__NAME = database;
       AUTHENTIK_POSTGRESQL__USER = database;
       AUTHENTIK_POSTGRESQL__SSL_MODE = "disable";
