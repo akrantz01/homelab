@@ -254,6 +254,12 @@ in {
     };
 
     worker = {
+      listener = lib.mkOption {
+        type = lib.types.str;
+        default = "[::1]:9001";
+        description = "The address to listen on for HTTP connections";
+      };
+
       concurrency = lib.mkOption {
         type = lib.types.int;
         default = 2;
@@ -290,6 +296,7 @@ in {
           // {
             AUTHENTIK_LISTEN__HTTP = cfg.web.listeners.http;
             AUTHENTIK_LISTEN__HTTPS = cfg.web.listeners.https;
+            AUTHENTIK_LISTEN__METRICS = "[::1]:9300";
 
             AUTHENTIK_COOKIE_DOMAIN = cfg.domain;
             AUTHENTIK_SESSIONS__UNAUTHENTICATED_AGE = cfg.sessions.unauthenticatedAge;
@@ -310,6 +317,7 @@ in {
 
           StateDirectory = "authentik";
           RuntimeDirectory = "authentik";
+          TemporaryFileSystem = "/dev/shm:mode=1777";
         };
 
         unitConfig = {
@@ -327,6 +335,9 @@ in {
         environment =
           commonEnvironment
           // {
+            AUTHENTIK_LISTEN__HTTP = cfg.worker.listener;
+            AUTHENTIK_LISTEN__METRICS = "[::1]:9301";
+
             AUTHENTIK_WORKER__THREADS = builtins.toString cfg.worker.concurrency;
           };
 
@@ -341,6 +352,7 @@ in {
 
           StateDirectory = "authentik";
           RuntimeDirectory = "authentik";
+          TemporaryFileSystem = "/dev/shm:mode=1777";
         };
 
         unitConfig = {
