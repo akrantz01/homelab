@@ -19,6 +19,5 @@
     ./torrent
     ./vaultwarden.nix
     ./vpn.nix
-    ./workflows
   ];
 }
