@@ -258,22 +258,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-authentik": {
-      "locked": {
-        "lastModified": 1796013889,
-        "narHash": "sha256-/MErj9Jo3GUc3TQUtZwFpagV8gQTYNutu3+A5H65wKE=",
-        "owner": "akrantz01",
-        "repo": "nixpkgs",
-        "rev": "de9ad8c2db1694595f56a0cb450fe03917ad37d9",
-        "type": "github"
-      },
-      "original": {
-        "owner": "akrantz01",
-        "ref": "authentik/2026.2.7",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixpkgs-unstable": {
       "locked": {
         "lastModified": 1795911899,
@@ -296,7 +280,6 @@
         "flake-compat": "flake-compat",
         "nixos-anywhere": "nixos-anywhere",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-authentik": "nixpkgs-authentik",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "sops-nix": "sops-nix",
         "tailfed": "tailfed",
