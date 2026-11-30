@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs-stable,
   pkgs-unstable,
   ...
 }: let
@@ -43,7 +44,7 @@ in {
 
     services.sonarr = {
       enable = true;
-      package = pkgs-unstable.sonarr;
+      package = pkgs-stable.sonarr;
       openFirewall = false;
     };
 
