@@ -59,13 +59,13 @@ in {
       openFirewall = false;
     };
 
-    services.jellyseerr = {
+    services.seerr = {
       enable = true;
       package = pkgs-unstable.seerr;
       openFirewall = false;
       configDir = "/var/lib/jellyseerr/config";
     };
-    systemd.services.jellyseerr = {
+    systemd.services.seerr = {
       environment = {
         DB_TYPE = "postgres";
         DB_SOCKET_PATH = "/run/postgresql";
@@ -75,6 +75,7 @@ in {
       };
 
       serviceConfig = {
+        User = "jellyseerr";
         WorkingDirectory = lib.mkForce "/";
         BindPaths = lib.mkForce [];
       };
@@ -90,7 +91,7 @@ in {
     in
       lib.attrsets.mergeAttrsList [
         (mkVirtualHost cfg.domains.bazarr config.services.bazarr.listenPort)
-        (mkVirtualHost cfg.domains.jellyseerr config.services.jellyseerr.port)
+        (mkVirtualHost cfg.domains.jellyseerr config.services.seerr.port)
         (mkVirtualHost cfg.domains.radarr 7878)
         (mkVirtualHost cfg.domains.sonarr 8989)
         (mkVirtualHost cfg.domains.prowlarr 9696)

@@ -35,10 +35,12 @@ in {
   };
 
   # System resolver security
-  services.resolved.llmnr = "false";
-  services.resolved.dnssec = "false";
-  services.resolved.dnsovertls = "opportunistic";
-  services.resolved.fallbackDns = dnsServers;
+  services.resolved.settings.Resolve = {
+    LLMNR = "false";
+    DNSSEC = "false";
+    DNSOverTLS = "opportunistic";
+    FallbackDNS = dnsServers;
+  };
 
   # Configure the WAN interface
   systemd.network.networks."10-wan" = {

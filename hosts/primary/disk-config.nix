@@ -4,6 +4,7 @@
   boot.loader.grub.enable = true;
   boot.loader.grub.efiSupport = true;
   boot.loader.grub.zfsSupport = true;
+  boot.zfs.forceImportRoot = false;
   boot.loader.grub.devices = ["nodev"];
   boot.loader.efi.canTouchEfiVariables = true;
 

@@ -2,16 +2,8 @@
   description = "My homelab configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-
-    # TODO: remove once staging is merged into master and nixpkgs-unstable is updated
-    nixpkgs-authentik.url = "github:akrantz01/nixpkgs/cryptography-update";
-
-    nixpkgs-nginx.url = "github:akrantz01/nixpkgs/0bb8272318b4ca41bf0edc6224df3e3e3046b70d";
-
-    # Duplicate because I don't have the time to deal with upgrading every application
-    nixpkgs-tf.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     flake-compat.url = "github:edolstra/flake-compat";
 
@@ -51,16 +43,14 @@
     disko,
     nixpkgs,
     nixpkgs-unstable,
-    nixpkgs-tf,
     nixos-anywhere,
     ...
   }: let
     system = "x86_64-linux";
     pkgs = import nixpkgs {inherit system;};
     pkgs-unstable = import nixpkgs-unstable {inherit system;};
-    pkgs-tf = import nixpkgs-tf {inherit system;};
 
-    terragrunt = pkgs-tf.terragrunt.overrideAttrs (prev: {
+    terragrunt = pkgs-unstable.terragrunt.overrideAttrs (prev: {
       version = "1.2.3";
       src = prev.src.override {hash = "sha256-ApOe11aLVVbBipwtGHV0a9XJKPjjmM0iJF3sOyUyyno=";};
       vendorHash = "sha256-JHosTB6gytQuo2TfuBuNRgC+4Kmj1Oo/YImlm6EEmj4=";
@@ -84,7 +74,7 @@
           tflint
           yamllint
         ])
-        ++ [pkgs-tf.opentofu terragrunt];
+        ++ [pkgs-unstable.opentofu terragrunt];
 
       shellHook = ''
         alias j=just

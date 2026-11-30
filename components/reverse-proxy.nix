@@ -3,7 +3,6 @@
   extra,
   lib,
   pkgs-stable,
-  pkgs-nginx,
   settings,
   ...
 }: let
@@ -182,12 +181,8 @@ in {
       enable = true;
       enableReload = true;
 
-      package = pkgs-nginx.nginxMainline;
-      # additionalModules and prependConfig are likely temporary while a custom nginx is being used
-      additionalModules = lib.mkForce (with pkgs-nginx.nginxModules; [moreheaders brotli]);
-      prependConfig = ''
-        include ${config.services.nginx.package}/etc/nginx/dynamic-modules.conf;
-      '';
+      package = pkgs-stable.nginxMainline;
+      additionalModules = with pkgs-stable.nginxModules; [moreheaders];
 
       inherit (cfg) defaultListenAddresses;
 
