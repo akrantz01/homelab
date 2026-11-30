@@ -4,6 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-authentik.url = "github:akrantz01/nixpkgs?ref=authentik/2026.2.7";
 
     flake-compat.url = "github:edolstra/flake-compat";
 

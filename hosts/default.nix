@@ -2,6 +2,7 @@ inputs @ {
   self,
   nixpkgs,
   nixpkgs-unstable,
+  nixpkgs-authentik,
   disko,
   sops-nix,
   tailfed,
@@ -23,7 +24,11 @@ inputs @ {
           config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) ["n8n"];
         };
         pkgs-stable = import nixpkgs options;
-        pkgs-unstable = import nixpkgs-unstable options;
+        pkgs-authentik = import nixpkgs-authentik options;
+        pkgs-unstable = import nixpkgs-unstable (options
+          // {
+            overlays = [(_: _: {inherit (pkgs-authentik) authentik authentik-outposts;})];
+          });
       in {
         name = host.hostname;
         value = lib.nixosSystem {
