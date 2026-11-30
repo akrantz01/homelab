@@ -129,6 +129,7 @@ in {
       settings = lib.attrsets.mergeAttrsList [
         {
           SECRETS_DIR = "%d";
+          API_HOST = "::1";
 
           DB_ENGINE = "postgres";
           POSTGRES_URL_OVERRIDE = "postgresql://:@mealie?host=/run/postgresql";
@@ -178,14 +179,19 @@ in {
       "mealie/smtp/password" = mkSecret cfg.smtp.password; # "smtp_password";
     };
 
-    systemd.services.mealie.serviceConfig.LoadCredential = [
-      "openai_api_key:${config.sops.secrets."mealie/openai_api_key".path}"
-      "oidc_client_secret:${config.sops.secrets."mealie/oidc_client_secret".path}"
-      "smtp_host:${config.sops.secrets."mealie/smtp/host".path}"
-      "smtp_port:${config.sops.secrets."mealie/smtp/port".path}"
-      "smtp_user:${config.sops.secrets."mealie/smtp/username".path}"
-      "smtp_password:${config.sops.secrets."mealie/smtp/password".path}"
-    ];
+    systemd.services.mealie.serviceConfig = {
+      ExecStartPre = lib.mkForce [];
+      ExecStart = lib.mkForce (lib.getExe mealie);
+
+      LoadCredential = [
+        "openai_api_key:${config.sops.secrets."mealie/openai_api_key".path}"
+        "oidc_client_secret:${config.sops.secrets."mealie/oidc_client_secret".path}"
+        "smtp_host:${config.sops.secrets."mealie/smtp/host".path}"
+        "smtp_port:${config.sops.secrets."mealie/smtp/port".path}"
+        "smtp_user:${config.sops.secrets."mealie/smtp/username".path}"
+        "smtp_password:${config.sops.secrets."mealie/smtp/password".path}"
+      ];
+    };
 
     components.reverseProxy.hosts.${cfg.domain}.locations."/" = {
       proxyTo = let
