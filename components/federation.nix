@@ -3,10 +3,10 @@
   lib,
   ...
 }: let
-  cfg = config.components.aws;
+  cfg = config.components.federation;
 in {
-  options.components.aws = {
-    enable = lib.mkEnableOption "Enable the AWS component";
+  options.components.federation = {
+    enable = lib.mkEnableOption "Enable the ID token federation component";
 
     url = lib.mkOption {
       type = lib.types.str;
@@ -15,9 +15,9 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    services.tailfed = {
+    services.tailfed.client = {
       enable = true;
-      url = cfg.url;
+      settings.url = cfg.url;
     };
   };
 }

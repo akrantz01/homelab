@@ -3,10 +3,10 @@
     ./atproto-pds.nix
     ./atuin.nix
     ./authentik
-    ./aws.nix
     ./backblaze.nix
     ./continuous-deployment.nix
     ./database.nix
+    ./federation.nix
     ./karakeep.nix
     ./git.nix
     ./mealie
