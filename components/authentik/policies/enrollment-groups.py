@@ -1,4 +1,4 @@
-from authentik.core.models import Group, User
+from authentik.core.models import Group
 from authentik.stages.invitation.models import Invitation
 
 # TODO: get user from request context
@@ -22,6 +22,6 @@ for group_name in groups:
     except Group.DoesNotExist as exc:
         raise ValueError(f"group {group_name} does not exist") from exc
 
-    user.ak_groups.add(group)
+    user.groups.add(group)
 
 return True
