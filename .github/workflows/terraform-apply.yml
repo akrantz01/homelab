@@ -14,7 +14,7 @@ env:
   # renovate: datasource=github-releases packageName=opentofu/opentofu
   OPENTOFU_VERSION: 1.13.10
   # renovate: datasource=github-releases packageName=gruntwork-io/terragrunt
-  TERRAGRUNT_VERSION: v1.2.3
+  TERRAGRUNT_VERSION: v1.2.4
   TG_NON_INTERACTIVE: "true"
 
 permissions:
