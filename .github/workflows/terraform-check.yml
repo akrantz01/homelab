@@ -79,7 +79,13 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
 
-      - run: terragrunt run --all -- plan -lock=false
+      - name: Set environment variables
+        run: |
+          echo "TG_OUT_DIR=$RUNNER_TEMP/plans" >> "$GITHUB_ENV"
+          echo "TG_JSON_OUT_DIR=$RUNNER_TEMP/plans-json" >> "$GITHUB_ENV"
+
+      - id: plan
+        run: terragrunt run --all -- plan -lock=false
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TAILSCALE_AUDIENCE: ${{ vars.TAILSCALE_AUDIENCE }}
