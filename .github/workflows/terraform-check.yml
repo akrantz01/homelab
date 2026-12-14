@@ -3,6 +3,10 @@ name: Terraform Check
 
 "on":
   pull_request:
+  pull_request_review:
+    types:
+      - submitted
+      - dismissed
   workflow_dispatch:
 
 env:
@@ -15,10 +19,6 @@ env:
 permissions:
   contents: read
   id-token: write
-
-defaults:
-  run:
-    working-directory: terraform
 
 jobs:
   lint:
@@ -47,6 +47,7 @@ jobs:
           aws-region: ca-central-1
 
       - run: just init ci
+        working-directory: terraform
         env:
           # Avoids rate limiting for ruleset downloads
           GITHUB_TOKEN: ${{ github.token }}
@@ -60,6 +61,7 @@ jobs:
     outputs:
       report: ${{ steps.report.outcome }}
       artifact: ${{ steps.report.outputs.artifact }}
+      changed: ${{ steps.report.outputs.changed }}
     steps:
       - uses: actions/checkout@v7
 
@@ -89,6 +91,7 @@ jobs:
 
       - id: plan
         run: terragrunt run --all -- plan -lock=false
+        working-directory: terraform
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TAILSCALE_AUDIENCE: ${{ vars.TAILSCALE_AUDIENCE }}
@@ -117,3 +120,51 @@ jobs:
       - uses: ./.github/actions/terraform-plan-comment
         with:
           artifact: ${{ needs.plan.outputs.artifact }}
+
+  guard:
+    name: Require Owner Approval
+    needs: plan
+    if: ${{ !cancelled() && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Check rules
+        shell: bash
+        run: |
+          if [ "$AUTHOR" = "$OWNER" ]; then
+            echo "Opened by $OWNER, infrastructure changes are allowed"
+            exit 0
+          fi
+
+          if [ "$PLAN_RESULT" != "success" ]; then
+            echo "::error::Plan finished with result $PLAN_RESULT"
+            exit 1
+          fi
+
+          if [ "$CHANGED" = "false" ]; then
+            echo "Plan has no infrastructure changes"
+            exit 0
+          fi
+
+          if [ "$CHANGED" != "true" ]; then
+            echo "::error::Plan report exited inconclusively"
+            exit 1
+          fi
+
+          review=$(gh api --paginate "repos/$REPOSITORY/pulls/$NUMBER/reviews" --jq '.[] | select(.user.login == env.OWNER and .state != "COMMENTED") | "\(.state) \(.commit_id)"' | tail -n 1)
+          if [ "$review" != "APPROVED $HEAD_SHA" ]; then
+            echo "::error::Plan has infrastructure changes with must be approved by $OWNER"
+            exit 1
+          fi
+
+          echo "Infrastructure changes approved by $OWNER for $HEAD_SHA"
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          OWNER: ${{ github.repository_owner }}
+          REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+          CHANGED: ${{ needs.plan.outputs.changed }}
+          GH_TOKEN: ${{ github.token }}

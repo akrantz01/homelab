@@ -12,6 +12,9 @@ outputs:
   artifact:
     description: The name of the uploaded report artifact
     value: ${{ steps.paths.outputs.artifact }}
+  changed:
+    description: Whether any unit has resource or output changes, either "true" or "false"
+    value: ${{ steps.summarize.outputs.changed }}
 
 runs:
   using: composite
@@ -23,7 +26,8 @@ runs:
         echo "artifact=terraform-plan-report" >> "$GITHUB_OUTPUT"
         echo "report=$RUNNER_TEMP/terraform-plan-report" >> "$GITHUB_OUTPUT"
 
-    - name: Summarize plans
+    - id: summarize
+      name: Summarize plans
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
@@ -42,6 +46,8 @@ runs:
           env -u TG_JSON_OUT_DIR terragrunt run --all --filter "./$unit" --tf-forward-stdout --summary-disable -- show -no-color < /dev/null > "$REPORT/$unit/plan.txt"
           jq --arg unit "$unit" -f "$GITHUB_ACTION_PATH/report.jq" "$json"
         done | jq -s . > "$REPORT/report.json"
+
+        echo "changed=$(jq 'any(.[]; .status == "changed")' "$REPORT/report.json")" >> "$GITHUB_OUTPUT"
       env:
         REPORT: ${{ steps.paths.outputs.report }}
 
