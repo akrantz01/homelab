@@ -35,7 +35,7 @@ data "aws_iam_policy_document" "plan_trust_policy" {
     }
 
     condition {
-      test     = "StringLike"
+      test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
       values   = [local.terraform_plan_subject]
     }

@@ -45,7 +45,7 @@ resource "google_service_account" "plan" {
 resource "google_service_account_iam_member" "plan_workload_identity" {
   service_account_id = google_service_account.plan.name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository/${data.github_repository.source.full_name}"
+  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/subject/${local.terraform_plan_subject}"
 }
 
 resource "google_project_iam_member" "plan" {
