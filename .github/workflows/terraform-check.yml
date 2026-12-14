@@ -2,9 +2,7 @@
 name: Terraform Check
 
 "on":
-  push:
-    branches-ignore:
-      - main
+  pull_request:
   workflow_dispatch:
 
 env:
