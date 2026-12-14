@@ -1,0 +1,53 @@
+---
+name: Terraform Plan Report
+description: Summarize saved Terragrunt plans per unit and upload the report as an artifact
+
+inputs:
+  working-directory:
+    description: The directory to discover Terragrunt units from
+    required: false
+    default: terraform
+
+outputs:
+  artifact:
+    description: The name of the uploaded report artifact
+    value: ${{ steps.paths.outputs.artifact }}
+
+runs:
+  using: composite
+  steps:
+    - id: paths
+      name: Set paths
+      shell: bash
+      run: |
+        echo "artifact=terraform-plan-report" >> "$GITHUB_OUTPUT"
+        echo "report=$RUNNER_TEMP/terraform-plan-report" >> "$GITHUB_OUTPUT"
+
+    - name: Summarize plans
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        : "${TG_OUT_DIR:?must be set to the --out-dir used for the plan}"
+        : "${TG_JSON_OUT_DIR:?must be set to the --json-out-dir used for the plan}"
+
+        mkdir -p "$REPORT"
+        terragrunt find --json --as plan | jq -r '.[].path' | while read -r unit; do
+          json="$TG_JSON_OUT_DIR/$unit/tfplan.json"
+          if [ ! -f "$json" ]; then
+            jq -n --arg unit "$unit" '{unit: $unit, status: "failed"}'
+            continue
+          fi
+
+          mkdir -p "$REPORT/$unit"
+          env -u TG_JSON_OUT_DIR terragrunt run --all --filter "./$unit" --tf-forward-stdout --summary-disable -- show -no-color < /dev/null > "$REPORT/$unit/plan.txt"
+          jq --arg unit "$unit" -f "$GITHUB_ACTION_PATH/report.jq" "$json"
+        done | jq -s . > "$REPORT/report.json"
+      env:
+        REPORT: ${{ steps.paths.outputs.report }}
+
+    - name: Upload report
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ steps.paths.outputs.artifact }}
+        path: ${{ steps.paths.outputs.report }}
+        retention-days: 7

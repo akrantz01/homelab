@@ -1,0 +1,39 @@
+---
+name: Terraform Plan Comment
+description: Post a summary comment and one comment per changed unit from a Terraform plan report
+
+inputs:
+  artifact:
+    description: The name of the report artifact uploaded by terraform-plan-report
+    required: true
+  token:
+    description: GitHub token used to read and write pull request comments
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - id: paths
+      name: Set paths
+      shell: bash
+      run: |
+        echo "report=$RUNNER_TEMP/terraform-plan-report" >> "$GITHUB_OUTPUT"
+        echo "script=$GITHUB_ACTION_PATH/comment.js" >> "$GITHUB_OUTPUT"
+
+    - name: Download report
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ inputs.artifact }}
+        path: ${{ steps.paths.outputs.report }}
+
+    - name: Comment on pull request
+      uses: actions/github-script@v9
+      env:
+        REPORT: ${{ steps.paths.outputs.report }}
+        SCRIPT: ${{ steps.paths.outputs.script }}
+      with:
+        github-token: ${{ inputs.token }}
+        script: |
+          const comment = require(process.env.SCRIPT)
+          await comment({ github, context, core })

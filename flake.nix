@@ -61,6 +61,7 @@
     devShells.${system}.default = pkgs.mkShell {
       packages =
         (with pkgs-unstable; [
+          actionlint
           alejandra
           bashInteractive
           copier
