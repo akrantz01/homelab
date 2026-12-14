@@ -20,10 +20,6 @@ permissions:
   contents: read
   id-token: write
 
-defaults:
-  run:
-    working-directory: terraform
-
 jobs:
   lint:
     name: Lint
@@ -51,6 +47,7 @@ jobs:
           aws-region: ca-central-1
 
       - run: just init ci
+        working-directory: terraform
         env:
           # Avoids rate limiting for ruleset downloads
           GITHUB_TOKEN: ${{ github.token }}
@@ -94,6 +91,7 @@ jobs:
 
       - id: plan
         run: terragrunt run --all -- plan -lock=false
+        working-directory: terraform
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TAILSCALE_AUDIENCE: ${{ vars.TAILSCALE_AUDIENCE }}
@@ -131,7 +129,8 @@ jobs:
     permissions:
       pull-requests: read
     steps:
-      - run: |
+      - shell: bash
+        run: |
           if [ "$AUTHOR" = "$OWNER" ]; then
             echo "Opened by $OWNER, infrastructure changes are allowed"
             exit 0
