@@ -129,7 +129,8 @@ jobs:
     permissions:
       pull-requests: read
     steps:
-      - shell: bash
+      - name: Check rules
+        shell: bash
         run: |
           if [ "$AUTHOR" = "$OWNER" ]; then
             echo "Opened by $OWNER, infrastructure changes are allowed"
