@@ -54,28 +54,40 @@
       version = "1.2.3";
       src = prev.src.override {hash = "sha256-ApOe11aLVVbBipwtGHV0a9XJKPjjmM0iJF3sOyUyyno=";};
       vendorHash = "sha256-JHosTB6gytQuo2TfuBuNRgC+4Kmj1Oo/YImlm6EEmj4=";
+      subPackages = ["."];
     });
+
+    ci-tools = pkgs-unstable.buildEnv {
+      name = "ci-tools";
+      paths = with pkgs-unstable; [
+        actionlint
+        jq
+        just
+        nodejs_24
+        opentofu
+        terragrunt
+        tflint
+        yamllint
+      ];
+    };
   in {
     nixosConfigurations = import ./hosts inputs;
 
+    packages.${system}.ci-tools = ci-tools;
+
     devShells.${system}.default = pkgs.mkShell {
-      packages =
-        (with pkgs-unstable; [
-          actionlint
-          alejandra
-          bashInteractive
-          copier
-          disko.packages.${system}.default
-          just
-          nix-diff
-          nixos-anywhere.packages.${system}.default
-          nixos-rebuild
-          ssh-to-age
-          sops
-          tflint
-          yamllint
-        ])
-        ++ [pkgs-unstable.opentofu terragrunt];
+      packages = with pkgs-unstable; [
+        alejandra
+        bashInteractive
+        ci-tools
+        copier
+        disko.packages.${system}.default
+        nix-diff
+        nixos-anywhere.packages.${system}.default
+        nixos-rebuild
+        ssh-to-age
+        sops
+      ];
 
       shellHook = ''
         alias j=just
