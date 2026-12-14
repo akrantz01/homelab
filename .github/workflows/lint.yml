@@ -9,8 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-nix
 
-      - run: pip install yamllint
       - run: yamllint -s -f github .
 
   actions:
@@ -18,11 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-nix
 
       - name: Check actions
-        uses: docker://rhysd/actionlint:latest
-        with:
-          args: -color
+        run: actionlint -color
 
       - name: Check JS
         run: find .github -name '*.js' -print0 | xargs -0 -n1 node --check

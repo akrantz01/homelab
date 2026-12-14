@@ -10,10 +10,6 @@ name: Terraform Check
   workflow_dispatch:
 
 env:
-  # renovate: datasource=github-releases packageName=opentofu/opentofu
-  OPENTOFU_VERSION: 1.13.10
-  # renovate: datasource=github-releases packageName=gruntwork-io/terragrunt
-  TERRAGRUNT_VERSION: v1.2.3
   TG_NON_INTERACTIVE: "true"
 
 permissions:
@@ -29,16 +25,7 @@ jobs:
       deployment: false
     steps:
       - uses: actions/checkout@v7
-
-      - uses: taiki-e/install-action@just
-      - uses: terraform-linters/setup-tflint@v6
-      - uses: opentofu/setup-opentofu@v2
-        with:
-          tofu_version: ${{ env.OPENTOFU_VERSION }}
-          tofu_wrapper: false
-      - uses: ./.github/actions/install-terragrunt
-        with:
-          version: ${{ env.TERRAGRUNT_VERSION }}
+      - uses: ./.github/actions/setup-nix
 
       - uses: aws-actions/configure-aws-credentials@v6
         with:
@@ -64,14 +51,7 @@ jobs:
       changed: ${{ steps.report.outputs.changed }}
     steps:
       - uses: actions/checkout@v7
-
-      - uses: opentofu/setup-opentofu@v2
-        with:
-          tofu_version: ${{ env.OPENTOFU_VERSION }}
-          tofu_wrapper: false
-      - uses: ./.github/actions/install-terragrunt
-        with:
-          version: ${{ env.TERRAGRUNT_VERSION }}
+      - uses: ./.github/actions/setup-nix
 
       - uses: aws-actions/configure-aws-credentials@v6
         with:
