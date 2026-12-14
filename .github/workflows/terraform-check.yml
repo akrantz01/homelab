@@ -7,10 +7,6 @@ name: Terraform Check
       - main
   workflow_dispatch:
 
-concurrency:
-  group: terraform-check-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   # renovate: datasource=github-releases packageName=opentofu/opentofu
   OPENTOFU_VERSION: 1.13.10
