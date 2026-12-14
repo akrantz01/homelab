@@ -57,6 +57,9 @@ jobs:
     environment:
       name: plan
       deployment: false
+    outputs:
+      report: ${{ steps.report.outcome }}
+      artifact: ${{ steps.report.outputs.artifact }}
     steps:
       - uses: actions/checkout@v7
 
@@ -90,3 +93,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TAILSCALE_AUDIENCE: ${{ vars.TAILSCALE_AUDIENCE }}
           TAILSCALE_OAUTH_CLIENT_ID: ${{ vars.TAILSCALE_OAUTH_CLIENT_ID }}
+
+      - id: report
+        if: ${{ !cancelled() && steps.plan.outcome != 'skipped' }}
+        uses: ./.github/actions/terraform-plan-report
