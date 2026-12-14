@@ -34,8 +34,7 @@
     "enabled": true
   },
   "terraform": {
-    "enabled": true,
-    "fileMatch": ["\\.tf\\.j2$"]
+    "enabled": true
   },
   "rebaseWhen": "auto"
 }
