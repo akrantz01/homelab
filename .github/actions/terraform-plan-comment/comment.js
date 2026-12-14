@@ -112,35 +112,36 @@ const summaryBody = (report, urls, sha, run) => {
   ].join("\n");
 };
 
-const makeUpsertComment = (comments, github) => async (key, body) => {
-  const existing = comments.get(key);
-  if (existing) {
-    if (existing.isMinimized)
-      await github.graphql(UNMINIMIZE, { id: existing.id });
+const makeUpsertComment =
+  (comments, github, owner, repo) => async (key, body) => {
+    const existing = comments.get(key);
+    if (existing) {
+      if (existing.isMinimized)
+        await github.graphql(UNMINIMIZE, { id: existing.id });
 
-    await github.rest.issues.updateComment({
-      owner,
-      repo,
-      comment_id: existing.databaseId,
-      body,
-    });
-    return existing.url;
-  } else {
-    const { data } = await github.rest.issues.createComment({
-      owner,
-      repo,
-      issue_number: number,
-      body,
-    });
-    comments.set(key, {
-      id: data.node_id,
-      databaseId: data.id,
-      url: data.html_url,
-      isMinimized: false,
-    });
-    return data.html_url;
-  }
-};
+      await github.rest.issues.updateComment({
+        owner,
+        repo,
+        comment_id: existing.databaseId,
+        body,
+      });
+      return existing.url;
+    } else {
+      const { data } = await github.rest.issues.createComment({
+        owner,
+        repo,
+        issue_number: number,
+        body,
+      });
+      comments.set(key, {
+        id: data.node_id,
+        databaseId: data.id,
+        url: data.html_url,
+        isMinimized: false,
+      });
+      return data.html_url;
+    }
+  };
 
 const makeHideComment = (comments, github) => async (key) => {
   const existing = comments.get(key);
@@ -172,7 +173,7 @@ module.exports = async ({ github, context, core }) => {
   );
 
   const comments = await existingComments(github, { owner, repo, number });
-  const upsert = makeUpsertComment(comments, github);
+  const upsert = makeUpsertComment(comments, github, owner, repo);
   const hide = makeHideComment(comments, github);
 
   if (!comments.has("summary"))
