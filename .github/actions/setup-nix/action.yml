@@ -1,0 +1,19 @@
+---
+name: Setup Nix
+description: Install Nix, restore the cached Nix store, and put the CI tools on PATH
+
+runs:
+  using: composite
+  steps:
+    - uses: nixbuild/nix-quick-install-action@v36
+
+    - uses: nix-community/cache-nix-action@v7
+      with:
+        primary-key: nix-ci-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+        restore-prefixes-first-match: nix-ci-${{ runner.os }}-
+        gc-max-store-size-linux: 1G
+
+    - shell: bash
+      run: |
+        nix build .#ci-tools --out-link "$RUNNER_TEMP/ci-tools"
+        echo "$RUNNER_TEMP/ci-tools/bin" >> "$GITHUB_PATH"
