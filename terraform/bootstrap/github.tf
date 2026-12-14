@@ -1,6 +1,35 @@
 locals {
   terraform_apply_subject = "repo:${data.github_repository.source.full_name}:environment:${github_repository_environment.production.environment}"
-  terraform_plan_subject  = "repo:${data.github_repository.source.full_name}:ref:refs/heads/*"
+  terraform_plan_subject  = "repo:${data.github_repository.source.full_name}:environment:${github_repository_environment.plan.environment}"
+
+  github_environments = {
+    plan  = github_repository_environment.plan.environment
+    apply = github_repository_environment.production.environment
+  }
+  github_variables = {
+    TAILSCALE_OAUTH_CLIENT_ID = {
+      plan  = tailscale_federated_identity.plan.id
+      apply = tailscale_federated_identity.apply.id
+    }
+    TAILSCALE_AUDIENCE = {
+      plan  = tailscale_federated_identity.plan.audience
+      apply = tailscale_federated_identity.apply.audience
+    }
+    AWS_ROLE_ARN = {
+      plan  = aws_iam_role.plan.arn
+      apply = aws_iam_role.apply.arn
+    }
+    GCP_SERVICE_ACCOUNT = {
+      plan  = google_service_account.plan.email
+      apply = google_service_account.apply.email
+    }
+  }
+  github_secrets = {
+    CLOUDFLARE_API_TOKEN = {
+      plan  = cloudflare_account_token.plan.value
+      apply = cloudflare_account_token.apply.value
+    }
+  }
 }
 
 data "github_repository" "source" {
@@ -19,49 +48,36 @@ resource "github_repository_environment" "production" {
   }
 }
 
-resource "github_actions_variable" "tailscale_client_id" {
-  repository = data.github_repository.source.name
-
-  variable_name = "TAILSCALE_OAUTH_CLIENT_ID"
-  value         = tailscale_federated_identity.plan.id
-}
-
-resource "github_actions_variable" "tailscale_audience" {
-  repository = data.github_repository.source.name
-
-  variable_name = "TAILSCALE_AUDIENCE"
-  value         = tailscale_federated_identity.plan.audience
-}
-
-resource "github_actions_variable" "aws_role" {
-  repository = data.github_repository.source.name
-
-  variable_name = "AWS_ROLE_ARN"
-  value         = aws_iam_role.plan.arn
+resource "github_repository_environment" "plan" {
+  repository  = data.github_repository.source.name
+  environment = "plan"
 }
 
 resource "github_actions_environment_variable" "tailscale_client_id" {
+  for_each   = local.github_variables.TAILSCALE_OAUTH_CLIENT_ID
   repository = data.github_repository.source.name
 
-  environment   = github_repository_environment.production.environment
+  environment   = local.github_environments[each.key]
   variable_name = "TAILSCALE_OAUTH_CLIENT_ID"
-  value         = tailscale_federated_identity.apply.id
+  value         = each.value
 }
 
 resource "github_actions_environment_variable" "tailscale_audience" {
+  for_each   = local.github_variables.TAILSCALE_AUDIENCE
   repository = data.github_repository.source.name
 
-  environment   = github_repository_environment.production.environment
+  environment   = local.github_environments[each.key]
   variable_name = "TAILSCALE_AUDIENCE"
-  value         = tailscale_federated_identity.apply.audience
+  value         = each.value
 }
 
 resource "github_actions_environment_variable" "aws_role" {
+  for_each   = local.github_variables.AWS_ROLE_ARN
   repository = data.github_repository.source.name
 
-  environment   = github_repository_environment.production.environment
+  environment   = local.github_environments[each.key]
   variable_name = "AWS_ROLE_ARN"
-  value         = aws_iam_role.apply.arn
+  value         = each.value
 }
 
 resource "github_actions_variable" "gcp_workload_identity_provider" {
@@ -71,32 +87,20 @@ resource "github_actions_variable" "gcp_workload_identity_provider" {
   value         = google_iam_workload_identity_pool_provider.homelab.name
 }
 
-resource "github_actions_variable" "gcp_service_account" {
-  repository = data.github_repository.source.name
-
-  variable_name = "GCP_SERVICE_ACCOUNT"
-  value         = google_service_account.plan.email
-}
-
 resource "github_actions_environment_variable" "gcp_service_account" {
+  for_each   = local.github_variables.GCP_SERVICE_ACCOUNT
   repository = data.github_repository.source.name
 
-  environment   = github_repository_environment.production.environment
+  environment   = local.github_environments[each.key]
   variable_name = "GCP_SERVICE_ACCOUNT"
-  value         = google_service_account.apply.email
-}
-
-resource "github_actions_secret" "cloudflare_api_token" {
-  repository = data.github_repository.source.name
-
-  secret_name = "CLOUDFLARE_API_TOKEN"
-  value       = cloudflare_account_token.plan.value
+  value         = each.value
 }
 
 resource "github_actions_environment_secret" "cloudflare_api_token" {
+  for_each   = local.github_secrets.CLOUDFLARE_API_TOKEN
   repository = data.github_repository.source.name
 
-  environment = github_repository_environment.production.environment
+  environment = local.github_environments[each.key]
   secret_name = "CLOUDFLARE_API_TOKEN"
-  value       = cloudflare_account_token.apply.value
+  value       = each.value
 }
