@@ -112,8 +112,32 @@ const summaryBody = (report, urls, sha, run) => {
   ].join("\n");
 };
 
-const makeUpsertComment =
-  (comments, github, owner, repo) => async (key, body) => {
+module.exports = async ({ github, context, core }) => {
+  const { owner, repo } = context.repo;
+  const number = context.payload.pull_request.number;
+  const sha = context.payload.pull_request.head.sha;
+  const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+
+  const { data: pull } = await github.rest.pulls.get({
+    owner,
+    repo,
+    pull_number: number,
+  });
+  if (pull.head.sha !== sha) {
+    core.notice(
+      `Skipping comments: plan is for ${sha} but the pull request is now at ${pull.head.sha}`,
+    );
+    return;
+  }
+
+  const reportDir = process.env.REPORT;
+  const report = JSON.parse(
+    await fs.readFile(path.join(reportDir, "report.json"), "utf8"),
+  );
+
+  const comments = await existingComments(github, { owner, repo, number });
+
+  const upsert = async (key, body) => {
     const existing = comments.get(key);
     if (existing) {
       if (existing.isMinimized)
@@ -143,38 +167,11 @@ const makeUpsertComment =
     }
   };
 
-const makeHideComment = (comments, github) => async (key) => {
-  const existing = comments.get(key);
-  if (existing && !existing.isMinimized)
-    await github.graphql(MINIMIZE, { id: existing.id });
-};
-
-module.exports = async ({ github, context, core }) => {
-  const { owner, repo } = context.repo;
-  const number = context.payload.pull_request.number;
-  const sha = context.payload.pull_request.head.sha;
-  const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
-
-  const { data: pull } = await github.rest.pulls.get({
-    owner,
-    repo,
-    pull_number: number,
-  });
-  if (pull.head.sha !== sha) {
-    core.notice(
-      `Skipping comments: plan is for ${sha} but the pull request is now at ${pull.head.sha}`,
-    );
-    return;
-  }
-
-  const reportDir = process.env.REPORT;
-  const report = JSON.parse(
-    await fs.readFile(path.join(reportDir, "report.json"), "utf8"),
-  );
-
-  const comments = await existingComments(github, { owner, repo, number });
-  const upsert = makeUpsertComment(comments, github, owner, repo);
-  const hide = makeHideComment(comments, github);
+  const hide = async (key) => {
+    const existing = comments.get(key);
+    if (existing && !existing.isMinimized)
+      await github.graphql(MINIMIZE, { id: existing.id });
+  };
 
   if (!comments.has("summary"))
     await upsert("summary", summaryBody(report, new Map(), sha, run));
