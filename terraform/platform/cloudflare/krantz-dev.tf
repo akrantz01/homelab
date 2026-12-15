@@ -121,6 +121,12 @@ locals {
       name    = "krantz.dev"
       content = "google-site-verification=Z70nKeV8PEq-5rorOzHaZLzKpLPGWEagh7FeFz1hcaE"
     }
+    "google-verification-3" = {
+      type    = "TXT"
+      name    = "krantz.dev"
+      content = "google-site-verification=n8GS24bdF4_PoDzqlV_nRdFk4fKgSmKEk7_tx5HCoww"
+      comment = "Google Cloud Identity Free domain verification"
+    }
     "ms" = {
       type    = "TXT"
       name    = "krantz.dev"
