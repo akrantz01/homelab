@@ -1,6 +1,5 @@
 locals {
-  secrets_path = "${get_repo_root()}/secrets/github/terraform.yaml"
-  secrets      = yamldecode(sops_decrypt_file(local.secrets_path))
+  config = read_terragrunt_config("${get_repo_root()}/terraform/config.hcl").locals
 }
 
 remote_state {
@@ -10,8 +9,8 @@ remote_state {
     if_exists = "overwrite_terragrunt"
   }
   config = {
-    region = local.secrets.regions.aws
-    bucket = local.secrets.state.bucket
+    region = local.config.aws.region
+    bucket = local.config.state.bucket
     key    = "${path_relative_to_include()}/terraform.tfstate"
 
     encrypt      = true
@@ -19,9 +18,9 @@ remote_state {
   }
   encryption = {
     key_provider       = "aws_kms"
-    kms_key_id         = local.secrets.state.encryption_key
+    kms_key_id         = local.config.state.encryption_key
     key_spec           = "AES_256"
-    region             = local.secrets.regions.aws
+    region             = local.config.aws.region
     encryption_context = { repository = "akrantz01/homelab" }
     enforced           = true
   }

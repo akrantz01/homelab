@@ -1,5 +1,5 @@
 locals {
-  secrets = yamldecode(sops_decrypt_file("${get_repo_root()}/secrets/github/terraform.yaml"))
+  config = read_terragrunt_config("${get_repo_root()}/terraform/config.hcl").locals
 }
 
 generate "provider_aws" {
@@ -9,7 +9,7 @@ generate "provider_aws" {
 }
 
 inputs = {
-  aws_region = local.secrets.regions.aws
+  aws_region = local.config.aws.region
   aws_default_tags = {
     ManagedBy  = "Terraform"
     Repository = "alex/homelab"
