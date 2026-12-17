@@ -41,7 +41,7 @@ locals {
   krantz_cloud_records = {
     "google-site-verification" = {
       type    = "TXT"
-      name    = "krantz.dev"
+      name    = "krantz.cloud"
       content = "google-site-verification=fvryWfDWjRjtfsFObBsMgv00HwQHzGv2S8T16HQAfF8"
       comment = "Google Cloud Identity Free domain verification"
     }
