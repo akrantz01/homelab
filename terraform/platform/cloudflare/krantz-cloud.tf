@@ -39,11 +39,6 @@ resource "cloudflare_ruleset" "krantz_cloud_firewall" {
 
 locals {
   krantz_cloud_records = {
-    "dkim-wildcard" = {
-      type    = "TXT"
-      name    = "*._domainkey.krantz.cloud"
-      content = "v=DKIM1; p="
-    }
     "placeholder-apex" = {
       type    = "AAAA"
       name    = "krantz.cloud"
@@ -75,5 +70,6 @@ module "krantz_cloud_email" {
   source  = "../../modules/zone-email"
   zone_id = cloudflare_zone.zone["krantz.cloud"].id
 
-  dmarc = "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;"
+  fastmail = true
+  dmarc    = "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;"
 }
