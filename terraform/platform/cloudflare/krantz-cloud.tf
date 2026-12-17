@@ -39,6 +39,12 @@ resource "cloudflare_ruleset" "krantz_cloud_firewall" {
 
 locals {
   krantz_cloud_records = {
+    "google-site-verification" = {
+      type    = "TXT"
+      name    = "krantz.dev"
+      content = "google-site-verification=fvryWfDWjRjtfsFObBsMgv00HwQHzGv2S8T16HQAfF8"
+      comment = "Google Cloud Identity Free domain verification"
+    }
     "placeholder-apex" = {
       type    = "AAAA"
       name    = "krantz.cloud"
