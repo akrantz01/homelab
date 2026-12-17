@@ -39,10 +39,11 @@ resource "cloudflare_ruleset" "krantz_cloud_firewall" {
 
 locals {
   krantz_cloud_records = {
-    "dkim-wildcard" = {
+    "google-site-verification" = {
       type    = "TXT"
-      name    = "*._domainkey.krantz.cloud"
-      content = "v=DKIM1; p="
+      name    = "krantz.dev"
+      content = "google-site-verification=fvryWfDWjRjtfsFObBsMgv00HwQHzGv2S8T16HQAfF8"
+      comment = "Google Cloud Identity Free domain verification"
     }
     "placeholder-apex" = {
       type    = "AAAA"
@@ -75,5 +76,6 @@ module "krantz_cloud_email" {
   source  = "../../modules/zone-email"
   zone_id = cloudflare_zone.zone["krantz.cloud"].id
 
-  dmarc = "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;"
+  fastmail = true
+  dmarc    = "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;"
 }
