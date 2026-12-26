@@ -22,6 +22,12 @@ locals {
       apply    = aws_iam_role.apply.arn
       accounts = aws_iam_role.accounts.arn
     }
+    GCP_WORKLOAD_IDENTITY_PROVIDER = {
+      accounts = google_iam_workload_identity_pool_provider.homelab.name
+    }
+    GCP_SERVICE_ACCOUNT = {
+      accounts = google_service_account.accounts.email
+    }
   }
   github_secrets = {
     CLOUDFLARE_API_TOKEN = {
@@ -92,6 +98,24 @@ resource "github_actions_environment_variable" "aws_role" {
 
   environment   = local.github_environments[each.key]
   variable_name = "AWS_ROLE_ARN"
+  value         = each.value
+}
+
+resource "github_actions_environment_variable" "gcp_workload_identity_provider" {
+  for_each   = local.github_variables.GCP_WORKLOAD_IDENTITY_PROVIDER
+  repository = data.github_repository.source.name
+
+  environment   = local.github_environments[each.key]
+  variable_name = "GCP_WORKLOAD_IDENTITY_PROVIDER"
+  value         = each.value
+}
+
+resource "github_actions_environment_variable" "gcp_service_account" {
+  for_each   = local.github_variables.GCP_SERVICE_ACCOUNT
+  repository = data.github_repository.source.name
+
+  environment   = local.github_environments[each.key]
+  variable_name = "GCP_SERVICE_ACCOUNT"
   value         = each.value
 }
 
