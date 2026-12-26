@@ -96,8 +96,8 @@ data "aws_iam_policy_document" "apply_trust_policy" {
 }
 
 resource "aws_iam_role" "accounts" {
-  name        = "HomelabTerraformAccounts"
-  description = "The role assumed by the accounts tier in the akrantz01/homelab repository on GitHub"
+  name        = "HomelabEnvironmentAccounts"
+  description = "The role assumed by the accounts environment in the akrantz01/homelab GitHub repository"
 
   assume_role_policy = data.aws_iam_policy_document.accounts_trust_policy.json
 }
