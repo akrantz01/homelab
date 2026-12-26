@@ -10,12 +10,14 @@ locals {
   }
   github_variables = {
     TAILSCALE_OAUTH_CLIENT_ID = {
-      plan  = tailscale_federated_identity.plan.id
-      apply = tailscale_federated_identity.apply.id
+      plan     = tailscale_federated_identity.plan.id
+      apply    = tailscale_federated_identity.apply.id
+      accounts = tailscale_federated_identity.accounts.id
     }
     TAILSCALE_AUDIENCE = {
-      plan  = tailscale_federated_identity.plan.audience
-      apply = tailscale_federated_identity.apply.audience
+      plan     = tailscale_federated_identity.plan.audience
+      apply    = tailscale_federated_identity.apply.audience
+      accounts = tailscale_federated_identity.accounts.audience
     }
     AWS_ROLE_ARN = {
       plan     = aws_iam_role.plan.arn
