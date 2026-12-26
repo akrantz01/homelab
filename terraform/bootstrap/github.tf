@@ -1,10 +1,12 @@
 locals {
-  terraform_apply_subject = "repo:${data.github_repository.source.full_name}:environment:${github_repository_environment.production.environment}"
-  terraform_plan_subject  = "repo:${data.github_repository.source.full_name}:environment:${github_repository_environment.plan.environment}"
+  terraform_apply_subject    = "repo:${data.github_repository.source.full_name}:environment:${github_repository_environment.production.environment}"
+  terraform_plan_subject     = "repo:${data.github_repository.source.full_name}:environment:${github_repository_environment.plan.environment}"
+  terraform_accounts_subject = "repo:${data.github_repository.source.full_name}:environment:${github_repository_environment.accounts.environment}"
 
   github_environments = {
-    plan  = github_repository_environment.plan.environment
-    apply = github_repository_environment.production.environment
+    plan     = github_repository_environment.plan.environment
+    apply    = github_repository_environment.production.environment
+    accounts = github_repository_environment.accounts.environment
   }
   github_variables = {
     TAILSCALE_OAUTH_CLIENT_ID = {
@@ -16,8 +18,9 @@ locals {
       apply = tailscale_federated_identity.apply.audience
     }
     AWS_ROLE_ARN = {
-      plan  = aws_iam_role.plan.arn
-      apply = aws_iam_role.apply.arn
+      plan     = aws_iam_role.plan.arn
+      apply    = aws_iam_role.apply.arn
+      accounts = aws_iam_role.accounts.arn
     }
   }
   github_secrets = {
@@ -32,9 +35,25 @@ data "github_repository" "source" {
   name = "homelab"
 }
 
+data "github_user" "owner" {
+  username = var.github_owner
+}
+
 resource "github_repository_environment" "production" {
   repository  = data.github_repository.source.name
   environment = "production"
+
+  can_admins_bypass = false
+
+  deployment_branch_policy {
+    protected_branches     = true
+    custom_branch_policies = false
+  }
+}
+
+resource "github_repository_environment" "accounts" {
+  repository  = data.github_repository.source.name
+  environment = "accounts"
 
   can_admins_bypass = false
 

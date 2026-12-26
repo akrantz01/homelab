@@ -13,6 +13,11 @@ variable "cloudflare_account_id" {
   description = "The ID of the Cloudflare account"
 }
 
+variable "github_owner" {
+  type        = string
+  description = "The owner of the GitHub repository"
+}
+
 variable "gcp_organization_id" {
   type        = string
   description = "The numeric ID of the Google Cloud organization"
