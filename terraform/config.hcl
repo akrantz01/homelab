@@ -5,8 +5,11 @@ locals {
   }
 
   gcp = {
-    project = "krantz-dev-default"
-    region  = "us-central1"
+    organization_id    = "163646119693"
+    customer_id        = "C01ps1449"
+    billing_account    = "01A012-B02932-E14AE1"
+    management_project = "magnetic-runway-517806-h2"
+    region             = "us-central1"
   }
 
   cloudflare = {

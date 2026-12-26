@@ -9,6 +9,7 @@ provider "google" {
 variable "gcp_project" {
   type        = string
   description = "The default project for the Google provider"
+  default     = null
 }
 
 # tflint-ignore: terraform_standard_module_structure

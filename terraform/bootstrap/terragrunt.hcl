@@ -25,7 +25,11 @@ exclude {
 }
 
 inputs = {
-  state_bucket          = include.root.locals.config.state.bucket
-  state_encryption_key  = include.root.locals.config.state.encryption_key
-  cloudflare_account_id = include.root.locals.config.cloudflare.account_id
+  state_bucket           = include.root.locals.config.state.bucket
+  state_encryption_key   = include.root.locals.config.state.encryption_key
+  cloudflare_account_id  = include.root.locals.config.cloudflare.account_id
+  gcp_organization_id    = include.root.locals.config.gcp.organization_id
+  gcp_customer_id        = include.root.locals.config.gcp.customer_id
+  gcp_billing_account    = include.root.locals.config.gcp.billing_account
+  gcp_management_project = include.root.locals.config.gcp.management_project
 }

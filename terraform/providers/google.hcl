@@ -9,8 +9,7 @@ generate "provider_google" {
 }
 
 inputs = {
-  gcp_project = local.config.gcp.project
-  gcp_region  = local.config.gcp.region
+  gcp_region = local.config.gcp.region
   gcp_default_labels = {
     managed-by = "terraform"
     repository = "alex_homelab"

@@ -12,3 +12,23 @@ variable "cloudflare_account_id" {
   type        = string
   description = "The ID of the Cloudflare account"
 }
+
+variable "gcp_organization_id" {
+  type        = string
+  description = "The numeric ID of the Google Cloud organization"
+}
+
+variable "gcp_customer_id" {
+  type        = string
+  description = "The Cloud Identity customer ID that owns the Google Cloud organization"
+}
+
+variable "gcp_management_project" {
+  type        = string
+  description = "The ID of the Google Cloud management project, which holds the accounts tier's sign-in"
+}
+
+variable "gcp_billing_account" {
+  type        = string
+  description = "The ID of the Google Cloud billing account"
+}

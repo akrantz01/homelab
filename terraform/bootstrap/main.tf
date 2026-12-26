@@ -12,7 +12,6 @@ terraform {
       source  = "integrations/github"
       version = "6.13.0"
     }
-    # tflint-ignore: terraform_unused_required_providers
     google = {
       source  = "hashicorp/google"
       version = "8.12.0"
