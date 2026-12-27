@@ -1,9 +1,10 @@
 locals {
   aws = {
-    organization_id = "o-kuf8ywax8j"
-    account_id      = "416515258441"
-    account_email   = "admin+aws.%s@krantz.dev"
-    region          = "ca-central-1"
+    organization_id       = "o-kuf8ywax8j"
+    management_account_id = "416515258441"
+    state_account_id      = "393915987252"
+    account_email         = "admin+aws.%s@krantz.dev"
+    region                = "ca-central-1"
   }
 
   gcp = {
@@ -28,6 +29,6 @@ locals {
 
   state = {
     bucket         = "tfstate-akrantz01-homelab"
-    encryption_key = "arn:aws:kms:${local.aws.region}:393915987252:alias/terraform-state"
+    encryption_key = "arn:aws:kms:${local.aws.region}:${local.aws.state_account_id}:alias/terraform-state"
   }
 }
