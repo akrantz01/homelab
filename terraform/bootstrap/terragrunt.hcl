@@ -24,6 +24,26 @@ exclude {
   actions = ["all_except_output"]
 }
 
+locals {
+  secrets = yamldecode(sops_decrypt_file("${get_repo_root()}/secrets/bootstrap.yaml"))
+}
+
+terraform {
+  extra_arguments "credentials" {
+    commands = get_terraform_commands_that_need_vars()
+    env_vars = {
+      B2_APPLICATION_KEY_ID         = local.secrets.b2.application_key_id
+      B2_APPLICATION_KEY            = local.secrets.b2.application_key
+      CLOUDFLARE_API_TOKEN          = local.secrets.cloudflare.bootstrap
+      GITHUB_TOKEN                  = local.secrets.github.token
+      TAILSCALE_OAUTH_CLIENT_ID     = local.secrets.tailscale.client_id
+      TAILSCALE_OAUTH_CLIENT_SECRET = local.secrets.tailscale.client_secret
+      GOOGLE_BILLING_PROJECT        = include.root.locals.config.gcp.management_project
+      USER_PROJECT_OVERRIDE         = "true"
+    }
+  }
+}
+
 inputs = {
   state_bucket           = include.root.locals.config.state.bucket
   state_encryption_key   = include.root.locals.config.state.encryption_key

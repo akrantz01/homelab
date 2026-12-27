@@ -16,10 +16,13 @@ just plan boostrap
 just apply bootstrap
 ```
 
-| Provider   | Credentials                                                                                                                                                                                                                                                                        |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AWS        | An administrator in the management account, from any SDK credential source                                                                                                                                                                                                         |
-| GCP        | `gcloud auth application-default login` as an organization administrator who also holds Organization Policy Administrator. Once the management project (`gcp.management_project` in `config.hcl`) exists, also set `GOOGLE_BILLING_PROJECT` to it and `USER_PROJECT_OVERRIDE=true` |
-| GitHub     | `GITHUB_TOKEN` of a repository administrator, e.g. from `gh auth token`                                                                                                                                                                                                            |
-| Cloudflare | `CLOUDFLARE_API_TOKEN`, allowed to create account API tokens                                                                                                                                                                                                                       |
-| Tailscale  | `TAILSCALE_API_KEY` of a tailnet administrator                                                                                                                                                                                                                                     |
+| Provider   | Source                       |
+| ---------- | ---------------------------- |
+| AWS        | Shell                        |
+| GCP        | Shell                        |
+| B2         | [`secrets/bootstrap.yaml`][] |
+| Cloudflare | [`secrets/bootstrap.yaml`][] |
+| GitHub     | [`secrets/bootstrap.yaml`][] |
+| Tailscale  | [`secrets/bootstrap.yaml`][] |
+
+[`secrets/bootstrap.yaml`]: ../../secrets/bootstrap.yaml
