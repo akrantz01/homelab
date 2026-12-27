@@ -5,9 +5,9 @@ output "github_oidc_provider_arn" {
 
 output "state_bucket" {
   value = {
-    name        = aws_s3_bucket.state.bucket
-    arn         = aws_s3_bucket.state.arn
-    region      = aws_s3_bucket.state.region
+    name        = aws_s3_bucket.legacy_state.bucket
+    arn         = aws_s3_bucket.legacy_state.arn
+    region      = aws_s3_bucket.legacy_state.region
     kms_key_arn = data.aws_kms_alias.s3.target_key_arn
   }
   description = "The bucket holding Terraform state"
@@ -15,8 +15,8 @@ output "state_bucket" {
 
 output "state_encryption_key" {
   value = {
-    arn   = aws_kms_key.state.arn
-    alias = aws_kms_alias.state.arn
+    arn   = aws_kms_key.legacy_state.arn
+    alias = aws_kms_alias.legacy_state.arn
   }
   description = "The KMS key encrypting Terraform state and plans"
 }

@@ -1,4 +1,4 @@
-resource "aws_kms_key" "state" {
+resource "aws_kms_key" "legacy_state" {
   description = "OpenTofu state and plan encryption"
 
   key_usage                = "ENCRYPT_DECRYPT"
@@ -11,9 +11,9 @@ resource "aws_kms_key" "state" {
   }
 }
 
-resource "aws_kms_alias" "state" {
+resource "aws_kms_alias" "legacy_state" {
   name          = "alias/terraform-state"
-  target_key_id = aws_kms_key.state.key_id
+  target_key_id = aws_kms_key.legacy_state.key_id
 
   lifecycle {
     postcondition {
@@ -23,12 +23,12 @@ resource "aws_kms_alias" "state" {
   }
 }
 
-resource "aws_kms_key_policy" "state" {
-  key_id = aws_kms_key.state.key_id
-  policy = data.aws_iam_policy_document.state_key_policy.json
+resource "aws_kms_key_policy" "legacy_state" {
+  key_id = aws_kms_key.legacy_state.key_id
+  policy = data.aws_iam_policy_document.legacy_state_key_policy.json
 }
 
-data "aws_iam_policy_document" "state_key_policy" {
+data "aws_iam_policy_document" "legacy_state_key_policy" {
   statement {
     sid    = "RootUserPermissions"
     effect = "Allow"

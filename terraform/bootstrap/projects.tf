@@ -17,14 +17,14 @@ data "aws_iam_policy_document" "project_state" {
     sid       = "StateList"
     effect    = "Allow"
     actions   = ["s3:ListBucket"]
-    resources = [aws_s3_bucket.state.arn]
+    resources = [aws_s3_bucket.legacy_state.arn]
   }
 
   statement {
     sid       = "StateObjects"
     effect    = "Allow"
     actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-    resources = ["${aws_s3_bucket.state.arn}/projects/$${aws:PrincipalTag/Project}/target/*"]
+    resources = ["${aws_s3_bucket.legacy_state.arn}/projects/$${aws:PrincipalTag/Project}/target/*"]
   }
 
   statement {
@@ -36,7 +36,7 @@ data "aws_iam_policy_document" "project_state" {
     condition {
       test     = "StringEquals"
       variable = "kms:ViaService"
-      values   = ["s3.${aws_s3_bucket.state.region}.amazonaws.com"]
+      values   = ["s3.${aws_s3_bucket.legacy_state.region}.amazonaws.com"]
     }
   }
 }

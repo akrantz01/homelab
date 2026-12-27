@@ -2,7 +2,7 @@ data "aws_kms_alias" "s3" {
   name = "alias/aws/s3"
 }
 
-resource "aws_s3_bucket" "state" {
+resource "aws_s3_bucket" "legacy_state" {
   bucket = var.state_bucket
 
   lifecycle {
@@ -10,16 +10,16 @@ resource "aws_s3_bucket" "state" {
   }
 }
 
-resource "aws_s3_bucket_versioning" "state" {
-  bucket = aws_s3_bucket.state.id
+resource "aws_s3_bucket_versioning" "legacy_state" {
+  bucket = aws_s3_bucket.legacy_state.id
 
   versioning_configuration {
     status = "Enabled"
   }
 }
 
-resource "aws_s3_bucket_lifecycle_configuration" "state" {
-  bucket = aws_s3_bucket.state.id
+resource "aws_s3_bucket_lifecycle_configuration" "legacy_state" {
+  bucket = aws_s3_bucket.legacy_state.id
 
   rule {
     id     = "expire-old-versions"
@@ -35,8 +35,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "state" {
   }
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
-  bucket = aws_s3_bucket.state.id
+resource "aws_s3_bucket_server_side_encryption_configuration" "legacy_state" {
+  bucket = aws_s3_bucket.legacy_state.id
 
   rule {
     bucket_key_enabled = false
@@ -48,8 +48,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
   }
 }
 
-resource "aws_s3_bucket_public_access_block" "state" {
-  bucket = aws_s3_bucket.state.id
+resource "aws_s3_bucket_public_access_block" "legacy_state" {
+  bucket = aws_s3_bucket.legacy_state.id
 
   block_public_acls       = true
   block_public_policy     = true
@@ -57,20 +57,20 @@ resource "aws_s3_bucket_public_access_block" "state" {
   restrict_public_buckets = true
 }
 
-resource "aws_s3_bucket_ownership_controls" "state" {
-  bucket = aws_s3_bucket.state.id
+resource "aws_s3_bucket_ownership_controls" "legacy_state" {
+  bucket = aws_s3_bucket.legacy_state.id
 
   rule {
     object_ownership = "BucketOwnerEnforced"
   }
 }
 
-resource "aws_s3_bucket_policy" "state" {
-  bucket = aws_s3_bucket.state.id
-  policy = data.aws_iam_policy_document.state.json
+resource "aws_s3_bucket_policy" "legacy_state" {
+  bucket = aws_s3_bucket.legacy_state.id
+  policy = data.aws_iam_policy_document.legacy_state.json
 }
 
-data "aws_iam_policy_document" "state" {
+data "aws_iam_policy_document" "legacy_state" {
   statement {
     sid    = "EnforcedTLS"
     effect = "Deny"
@@ -82,8 +82,8 @@ data "aws_iam_policy_document" "state" {
 
     actions = ["s3:*"]
     resources = [
-      aws_s3_bucket.state.arn,
-      "${aws_s3_bucket.state.arn}/*",
+      aws_s3_bucket.legacy_state.arn,
+      "${aws_s3_bucket.legacy_state.arn}/*",
     ]
 
     condition {
@@ -104,8 +104,8 @@ data "aws_iam_policy_document" "state" {
 
     actions = ["s3:*"]
     resources = [
-      aws_s3_bucket.state.arn,
-      "${aws_s3_bucket.state.arn}/*",
+      aws_s3_bucket.legacy_state.arn,
+      "${aws_s3_bucket.legacy_state.arn}/*",
     ]
   }
 }
