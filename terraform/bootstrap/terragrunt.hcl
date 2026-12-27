@@ -7,6 +7,14 @@ include "provider_aws" {
   path = find_in_parent_folders("providers/aws.hcl")
 }
 
+include "provider_b2" {
+  path = find_in_parent_folders("providers/b2.hcl")
+}
+
+include "provider_github" {
+  path = find_in_parent_folders("providers/github.hcl")
+}
+
 include "provider_google" {
   path = find_in_parent_folders("providers/google.hcl")
 }
@@ -44,7 +52,6 @@ inputs = {
   state_encryption_key   = include.root.locals.config.state.encryption_key
   aws_organization_id    = include.root.locals.config.aws.organization_id
   aws_account_email      = include.root.locals.config.aws.account_email
-  github_owner           = include.root.locals.config.github.owner
   gcp_organization_id    = include.root.locals.config.gcp.organization_id
   gcp_customer_id        = include.root.locals.config.gcp.customer_id
   gcp_billing_account    = include.root.locals.config.gcp.billing_account

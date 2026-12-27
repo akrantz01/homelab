@@ -18,11 +18,6 @@ variable "aws_account_email" {
   description = "The email address of new AWS accounts, with %s standing for the account's name"
 }
 
-variable "github_owner" {
-  type        = string
-  description = "The owner of the GitHub repository"
-}
-
 variable "gcp_organization_id" {
   type        = string
   description = "The numeric ID of the Google Cloud organization"

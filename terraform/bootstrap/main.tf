@@ -36,8 +36,4 @@ provider "aws" {
   }
 }
 
-provider "b2" {}
-
-provider "github" {}
-
 data "aws_caller_identity" "current" {}
