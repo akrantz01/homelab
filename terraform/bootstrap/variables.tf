@@ -37,3 +37,14 @@ variable "gcp_billing_account" {
   type        = string
   description = "The ID of the Google Cloud billing account"
 }
+
+variable "forwarded_action_secrets" {
+  type        = map(map(string))
+  description = "GitHub Actions secrets to forward to the repository and environment"
+  sensitive   = true
+}
+
+variable "forwarded_action_variables" {
+  type        = map(map(string))
+  description = "GitHub Actions variables to forward to the repository and environment"
+}

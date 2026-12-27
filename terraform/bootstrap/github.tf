@@ -43,6 +43,21 @@ locals {
       accounts = b2_application_key.accounts.application_key
     }
   }
+
+  github_variables_forwarded = merge([
+    for environment, variables in var.forwarded_action_variables :
+    {
+      for name, value in variables :
+      "${environment}/${name}" => { environment = environment, name = name, value = value }
+    }
+  ]...)
+  github_secrets_forwarded = merge([
+    for environment, variables in var.forwarded_action_secrets :
+    {
+      for name, value in variables :
+      "${environment}/${name}" => { environment = environment, name = name, value = value }
+    }
+  ]...)
 }
 
 data "github_repository" "source" {
@@ -152,4 +167,22 @@ resource "github_actions_environment_secret" "b2_application_key" {
   environment = local.github_environments[each.key]
   secret_name = "B2_APPLICATION_KEY"
   value       = each.value
+}
+
+resource "github_actions_environment_variable" "forwarded" {
+  for_each   = toset(keys(local.github_variables_forwarded))
+  repository = data.github_repository.source.name
+
+  environment   = local.github_variables_forwarded[each.key].environment
+  variable_name = local.github_variables_forwarded[each.key].name
+  value         = local.github_variables_forwarded[each.key].value
+}
+
+resource "github_actions_environment_secret" "forwarded" {
+  for_each   = nonsensitive(toset(keys(local.github_secrets_forwarded)))
+  repository = data.github_repository.source.name
+
+  environment = nonsensitive(local.github_secrets_forwarded[each.key].environment)
+  secret_name = nonsensitive(local.github_secrets_forwarded[each.key].name)
+  value       = local.github_secrets_forwarded[each.key].value
 }

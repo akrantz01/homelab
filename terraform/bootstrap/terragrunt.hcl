@@ -53,4 +53,24 @@ inputs = {
   gcp_customer_id        = include.root.locals.config.gcp.customer_id
   gcp_billing_account    = include.root.locals.config.gcp.billing_account
   gcp_management_project = include.root.locals.config.gcp.management_project
+
+  forwarded_action_variables = {
+    accounts = {
+      APP_ID = local.secrets.github.apps.accounts.id
+      APP_INSTALLATION_ID = local.secrets.github.apps.accounts.installation_id
+    }
+    plan = {
+      APP_ID = local.secrets.github.apps.plan.id
+      APP_INSTALLATION_ID = local.secrets.github.apps.plan.installation_id
+    }
+  }
+  forwarded_action_secrets   = {
+    accounts = {
+      APP_PRIVATE_KEY = local.secrets.github.apps.accounts.private_key
+      CLOUDFLARE_API_TOKEN = local.secrets.cloudflare.accounts
+    }
+    plan = {
+      APP_PRIVATE_KEY = local.secrets.github.apps.plan.private_key
+    }
+  }
 }
