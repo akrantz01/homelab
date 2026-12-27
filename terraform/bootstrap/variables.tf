@@ -13,6 +13,11 @@ variable "aws_organization_id" {
   description = "The ID of the AWS organization"
 }
 
+variable "aws_account_email" {
+  type        = string
+  description = "The email address of new AWS accounts, with %s standing for the account's name"
+}
+
 variable "cloudflare_account_id" {
   type        = string
   description = "The ID of the Cloudflare account"

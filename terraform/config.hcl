@@ -2,6 +2,7 @@ locals {
   aws = {
     organization_id = "o-kuf8ywax8j"
     account_id      = "416515258441"
+    account_email   = "admin+aws.%s@krantz.dev"
     region          = "ca-central-1"
   }
 
@@ -26,7 +27,7 @@ locals {
   }
 
   state = {
-    bucket         = "akrantz01-homelab-terraform"
+    bucket         = "tfstate-akrantz01-homelab"
     encryption_key = "arn:aws:kms:${local.aws.region}:${local.aws.account_id}:alias/terraform-state"
   }
 }

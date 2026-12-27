@@ -27,6 +27,19 @@ terraform {
   }
 }
 
+provider "aws" {
+  alias  = "state"
+  region = var.aws_region
+
+  assume_role {
+    role_arn = "arn:aws:iam::${aws_organizations_account.state.id}:role/OrganizationAccountAccessRole"
+  }
+
+  default_tags {
+    tags = var.aws_default_tags
+  }
+}
+
 provider "b2" {}
 
 provider "github" {}

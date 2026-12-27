@@ -10,3 +10,13 @@ resource "aws_organizations_organization" "organization" {
     ignore_changes = [aws_service_access_principals, enabled_policy_types]
   }
 }
+
+resource "aws_organizations_account" "state" {
+  name  = "TerraformState"
+  email = format(var.aws_account_email, "terraform-state")
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [parent_id, tags]
+  }
+}
