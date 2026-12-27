@@ -1,8 +1,20 @@
+data "aws_iam_openid_connect_provider" "github" {
+  url = "https://token.actions.githubusercontent.com"
+}
+
+data "aws_s3_bucket" "state" {
+  bucket = var.state_bucket
+}
+
+data "aws_kms_key" "state" {
+  key_id = var.state_encryption_key
+}
+
 locals {
   project_state_name    = "ProjectTerraformState"
-  project_state_arn     = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/${local.project_state_name}"
+  project_state_arn     = "arn:aws:iam::${var.aws_management_account_id}:policy/${local.project_state_name}"
   project_boundary_name = "ProjectPermissionsBoundary"
-  project_boundary_arn  = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/${local.project_boundary_name}"
+  project_boundary_arn  = "arn:aws:iam::${var.aws_management_account_id}:policy/${local.project_boundary_name}"
 }
 
 resource "aws_iam_policy" "project_state" {
@@ -17,26 +29,26 @@ data "aws_iam_policy_document" "project_state" {
     sid       = "StateList"
     effect    = "Allow"
     actions   = ["s3:ListBucket"]
-    resources = [aws_s3_bucket.state.arn]
+    resources = [data.aws_s3_bucket.state.arn]
   }
 
   statement {
     sid       = "StateObjects"
     effect    = "Allow"
     actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-    resources = ["${aws_s3_bucket.state.arn}/projects/$${aws:PrincipalTag/Project}/target/*"]
+    resources = ["${data.aws_s3_bucket.state.arn}/projects/$${aws:PrincipalTag/Project}/target/*"]
   }
 
   statement {
     sid       = "StateEncryption"
     effect    = "Allow"
     actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
-    resources = [aws_kms_key.state.arn]
+    resources = [data.aws_kms_key.state.arn]
 
     condition {
       test     = "StringEquals"
       variable = "kms:ViaService"
-      values   = ["s3.${aws_s3_bucket.state.region}.amazonaws.com"]
+      values   = ["s3.${data.aws_s3_bucket.state.region}.amazonaws.com"]
     }
   }
 }
@@ -57,16 +69,16 @@ data "aws_iam_policy_document" "project_boundary" {
     actions = ["*"]
     resources = [
       "arn:aws:s3:::$${aws:PrincipalTag/ProjectPrefix}-*",
-      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/$${aws:PrincipalTag/ProjectPrefix}-*",
-      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/$${aws:PrincipalTag/ProjectPrefix}-*",
-      "arn:aws:lambda:*:${data.aws_caller_identity.current.account_id}:function:$${aws:PrincipalTag/ProjectPrefix}-*",
-      "arn:aws:logs:*:${data.aws_caller_identity.current.account_id}:log-group:$${aws:PrincipalTag/ProjectPrefix}-*",
-      "arn:aws:logs:*:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/$${aws:PrincipalTag/ProjectPrefix}-*",
-      "arn:aws:dynamodb:*:${data.aws_caller_identity.current.account_id}:table/$${aws:PrincipalTag/ProjectPrefix}-*",
-      "arn:aws:sqs:*:${data.aws_caller_identity.current.account_id}:$${aws:PrincipalTag/ProjectPrefix}-*",
-      "arn:aws:sns:*:${data.aws_caller_identity.current.account_id}:$${aws:PrincipalTag/ProjectPrefix}-*",
-      "arn:aws:ecr:*:${data.aws_caller_identity.current.account_id}:repository/$${aws:PrincipalTag/ProjectPrefix}-*",
-      "arn:aws:secretsmanager:*:${data.aws_caller_identity.current.account_id}:secret:$${aws:PrincipalTag/ProjectPrefix}-*",
+      "arn:aws:iam::${var.aws_management_account_id}:role/$${aws:PrincipalTag/ProjectPrefix}-*",
+      "arn:aws:iam::${var.aws_management_account_id}:policy/$${aws:PrincipalTag/ProjectPrefix}-*",
+      "arn:aws:lambda:*:${var.aws_management_account_id}:function:$${aws:PrincipalTag/ProjectPrefix}-*",
+      "arn:aws:logs:*:${var.aws_management_account_id}:log-group:$${aws:PrincipalTag/ProjectPrefix}-*",
+      "arn:aws:logs:*:${var.aws_management_account_id}:log-group:/aws/lambda/$${aws:PrincipalTag/ProjectPrefix}-*",
+      "arn:aws:dynamodb:*:${var.aws_management_account_id}:table/$${aws:PrincipalTag/ProjectPrefix}-*",
+      "arn:aws:sqs:*:${var.aws_management_account_id}:$${aws:PrincipalTag/ProjectPrefix}-*",
+      "arn:aws:sns:*:${var.aws_management_account_id}:$${aws:PrincipalTag/ProjectPrefix}-*",
+      "arn:aws:ecr:*:${var.aws_management_account_id}:repository/$${aws:PrincipalTag/ProjectPrefix}-*",
+      "arn:aws:secretsmanager:*:${var.aws_management_account_id}:secret:$${aws:PrincipalTag/ProjectPrefix}-*",
     ]
   }
 
@@ -102,7 +114,7 @@ data "aws_iam_policy_document" "project_boundary" {
     effect  = "Deny"
     actions = ["iam:*"]
     resources = [
-      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/projects/*",
+      "arn:aws:iam::${var.aws_management_account_id}:role/projects/*",
       local.project_state_arn,
       local.project_boundary_arn,
     ]
