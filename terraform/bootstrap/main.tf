@@ -4,6 +4,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "6.75.0"
     }
+    b2 = {
+      source  = "Backblaze/b2"
+      version = "0.15.0"
+    }
     cloudflare = {
       source  = "cloudflare/cloudflare"
       version = "5.30.0"
@@ -22,6 +26,8 @@ terraform {
     }
   }
 }
+
+provider "b2" {}
 
 provider "github" {}
 

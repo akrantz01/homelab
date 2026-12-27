@@ -30,11 +30,17 @@ locals {
     GCP_SERVICE_ACCOUNT = {
       accounts = google_service_account.accounts.email
     }
+    B2_APPLICATION_KEY_ID = {
+      accounts = b2_application_key.accounts.application_key_id
+    }
   }
   github_secrets = {
     CLOUDFLARE_API_TOKEN = {
       plan  = cloudflare_account_token.plan.value
       apply = cloudflare_account_token.apply.value
+    }
+    B2_APPLICATION_KEY = {
+      accounts = b2_application_key.accounts.application_key
     }
   }
 }
@@ -127,5 +133,23 @@ resource "github_actions_environment_secret" "cloudflare_api_token" {
 
   environment = local.github_environments[each.key]
   secret_name = "CLOUDFLARE_API_TOKEN"
+  value       = each.value
+}
+
+resource "github_actions_environment_variable" "b2_application_key_id" {
+  for_each   = local.github_variables.B2_APPLICATION_KEY_ID
+  repository = data.github_repository.source.name
+
+  environment   = local.github_environments[each.key]
+  variable_name = "B2_APPLICATION_KEY_ID"
+  value         = each.value
+}
+
+resource "github_actions_environment_secret" "b2_application_key" {
+  for_each   = local.github_secrets.B2_APPLICATION_KEY
+  repository = data.github_repository.source.name
+
+  environment = local.github_environments[each.key]
+  secret_name = "B2_APPLICATION_KEY"
   value       = each.value
 }
