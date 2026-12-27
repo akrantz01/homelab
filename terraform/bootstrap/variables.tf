@@ -18,11 +18,6 @@ variable "aws_account_email" {
   description = "The email address of new AWS accounts, with %s standing for the account's name"
 }
 
-variable "cloudflare_account_id" {
-  type        = string
-  description = "The ID of the Cloudflare account"
-}
-
 variable "github_owner" {
   type        = string
   description = "The owner of the GitHub repository"

@@ -1,27 +1,18 @@
 locals {
-  terraform_apply_subject    = "repo:${data.github_repository.source.full_name}:environment:${github_repository_environment.production.environment}"
-  terraform_plan_subject     = "repo:${data.github_repository.source.full_name}:environment:${github_repository_environment.plan.environment}"
   terraform_accounts_subject = "repo:${data.github_repository.source.full_name}:environment:${github_repository_environment.accounts.environment}"
 
   github_environments = {
     plan     = github_repository_environment.plan.environment
-    apply    = github_repository_environment.production.environment
     accounts = github_repository_environment.accounts.environment
   }
   github_variables = {
     TAILSCALE_OAUTH_CLIENT_ID = {
-      plan     = tailscale_federated_identity.plan.id
-      apply    = tailscale_federated_identity.apply.id
       accounts = tailscale_federated_identity.accounts.id
     }
     TAILSCALE_AUDIENCE = {
-      plan     = tailscale_federated_identity.plan.audience
-      apply    = tailscale_federated_identity.apply.audience
       accounts = tailscale_federated_identity.accounts.audience
     }
     AWS_ROLE_ARN = {
-      plan     = aws_iam_role.plan.arn
-      apply    = aws_iam_role.apply.arn
       accounts = aws_iam_role.accounts.arn
     }
     GCP_WORKLOAD_IDENTITY_PROVIDER = {
@@ -35,10 +26,6 @@ locals {
     }
   }
   github_secrets = {
-    CLOUDFLARE_API_TOKEN = {
-      plan  = cloudflare_account_token.plan.value
-      apply = cloudflare_account_token.apply.value
-    }
     B2_APPLICATION_KEY = {
       accounts = b2_application_key.accounts.application_key
     }
@@ -66,18 +53,6 @@ data "github_repository" "source" {
 
 data "github_user" "owner" {
   username = var.github_owner
-}
-
-resource "github_repository_environment" "production" {
-  repository  = data.github_repository.source.name
-  environment = "production"
-
-  can_admins_bypass = false
-
-  deployment_branch_policy {
-    protected_branches     = true
-    custom_branch_policies = false
-  }
 }
 
 resource "github_repository_environment" "accounts" {
@@ -140,15 +115,6 @@ resource "github_actions_environment_variable" "gcp_service_account" {
   environment   = local.github_environments[each.key]
   variable_name = "GCP_SERVICE_ACCOUNT"
   value         = each.value
-}
-
-resource "github_actions_environment_secret" "cloudflare_api_token" {
-  for_each   = local.github_secrets.CLOUDFLARE_API_TOKEN
-  repository = data.github_repository.source.name
-
-  environment = local.github_environments[each.key]
-  secret_name = "CLOUDFLARE_API_TOKEN"
-  value       = each.value
 }
 
 resource "github_actions_environment_variable" "b2_application_key_id" {

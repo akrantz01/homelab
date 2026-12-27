@@ -92,26 +92,4 @@ data "aws_iam_policy_document" "legacy_state_key_policy" {
     actions   = ["kms:*"]
     resources = ["*"]
   }
-
-  statement {
-    sid    = "GitHubActions"
-    effect = "Allow"
-
-    principals {
-      type = "AWS"
-      identifiers = [
-        aws_iam_role.plan.arn,
-        aws_iam_role.apply.arn,
-      ]
-    }
-
-    actions   = ["kms:GenerateDataKey", "kms:Decrypt"]
-    resources = ["*"]
-
-    condition {
-      test     = "StringEquals"
-      variable = "kms:EncryptionContext:repository"
-      values   = [data.github_repository.source.full_name]
-    }
-  }
 }

@@ -49,7 +49,6 @@ inputs = {
   state_encryption_key   = include.root.locals.config.state.encryption_key
   aws_organization_id    = include.root.locals.config.aws.organization_id
   aws_account_email      = include.root.locals.config.aws.account_email
-  cloudflare_account_id  = include.root.locals.config.cloudflare.account_id
   github_owner           = include.root.locals.config.github.owner
   gcp_organization_id    = include.root.locals.config.gcp.organization_id
   gcp_customer_id        = include.root.locals.config.gcp.customer_id

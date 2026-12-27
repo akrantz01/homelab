@@ -36,11 +36,8 @@ data "aws_iam_policy_document" "sops_key_policy" {
     effect = "Allow"
 
     principals {
-      type = "AWS"
-      identifiers = [
-        aws_iam_role.plan.arn,
-        aws_iam_role.apply.arn,
-      ]
+      type        = "AWS"
+      identifiers = [aws_iam_role.accounts.arn]
     }
 
     actions = [

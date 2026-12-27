@@ -8,6 +8,7 @@ terraform {
       source  = "Backblaze/b2"
       version = "0.15.0"
     }
+    # tflint-ignore: terraform_unused_required_providers
     cloudflare = {
       source  = "cloudflare/cloudflare"
       version = "5.30.0"
