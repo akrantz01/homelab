@@ -7,10 +7,6 @@ include "provider_aws" {
   path = find_in_parent_folders("providers/aws.hcl")
 }
 
-include "provider_cloudflare" {
-  path = find_in_parent_folders("providers/cloudflare.hcl")
-}
-
 include "provider_google" {
   path = find_in_parent_folders("providers/google.hcl")
 }
@@ -34,7 +30,6 @@ terraform {
     env_vars = {
       B2_APPLICATION_KEY_ID         = local.secrets.b2.application_key_id
       B2_APPLICATION_KEY            = local.secrets.b2.application_key
-      CLOUDFLARE_API_TOKEN          = local.secrets.cloudflare.bootstrap
       GITHUB_TOKEN                  = local.secrets.github.token
       TAILSCALE_OAUTH_CLIENT_ID     = local.secrets.tailscale.client_id
       TAILSCALE_OAUTH_CLIENT_SECRET = local.secrets.tailscale.client_secret

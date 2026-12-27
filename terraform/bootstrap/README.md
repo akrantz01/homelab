@@ -21,7 +21,6 @@ just apply bootstrap
 | AWS        | Shell                        |
 | GCP        | Shell                        |
 | B2         | [`secrets/bootstrap.yaml`][] |
-| Cloudflare | [`secrets/bootstrap.yaml`][] |
 | GitHub     | [`secrets/bootstrap.yaml`][] |
 | Tailscale  | [`secrets/bootstrap.yaml`][] |
 
