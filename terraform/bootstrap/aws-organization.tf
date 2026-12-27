@@ -1,0 +1,12 @@
+import {
+  to = aws_organizations_organization.organization
+  id = var.aws_organization_id
+}
+
+resource "aws_organizations_organization" "organization" {
+  feature_set = "ALL"
+
+  lifecycle {
+    ignore_changes = [aws_service_access_principals, enabled_policy_types]
+  }
+}

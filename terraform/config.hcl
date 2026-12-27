@@ -1,7 +1,8 @@
 locals {
   aws = {
-    account_id = "416515258441"
-    region     = "ca-central-1"
+    organization_id = "o-kuf8ywax8j"
+    account_id      = "416515258441"
+    region          = "ca-central-1"
   }
 
   gcp = {

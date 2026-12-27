@@ -8,6 +8,11 @@ variable "state_encryption_key" {
   description = "The name of the KMS key used to encrypt Terraform state"
 }
 
+variable "aws_organization_id" {
+  type        = string
+  description = "The ID of the AWS organization"
+}
+
 variable "cloudflare_account_id" {
   type        = string
   description = "The ID of the Cloudflare account"

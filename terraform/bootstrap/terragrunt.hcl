@@ -47,6 +47,7 @@ terraform {
 inputs = {
   state_bucket           = include.root.locals.config.state.bucket
   state_encryption_key   = include.root.locals.config.state.encryption_key
+  aws_organization_id    = include.root.locals.config.aws.organization_id
   cloudflare_account_id  = include.root.locals.config.cloudflare.account_id
   github_owner           = include.root.locals.config.github.owner
   gcp_organization_id    = include.root.locals.config.gcp.organization_id
