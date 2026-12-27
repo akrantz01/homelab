@@ -108,114 +108,58 @@ data "aws_iam_policy_document" "state" {
   }
 }
 
-data "aws_kms_alias" "s3" {
-  name = "alias/aws/s3"
-}
-
-resource "aws_s3_bucket" "legacy_state" {
-  bucket = "akrantz01-homelab-terraform"
+removed {
+  from = aws_s3_bucket.legacy_state
 
   lifecycle {
-    prevent_destroy = true
+    destroy = false
   }
 }
 
-resource "aws_s3_bucket_versioning" "legacy_state" {
-  bucket = aws_s3_bucket.legacy_state.id
+removed {
+  from = aws_s3_bucket_versioning.legacy_state
 
-  versioning_configuration {
-    status = "Enabled"
+  lifecycle {
+    destroy = false
   }
 }
 
-resource "aws_s3_bucket_lifecycle_configuration" "legacy_state" {
-  bucket = aws_s3_bucket.legacy_state.id
+removed {
+  from = aws_s3_bucket_lifecycle_configuration.legacy_state
 
-  rule {
-    id     = "expire-old-versions"
-    status = "Enabled"
-
-    noncurrent_version_expiration {
-      noncurrent_days = 90
-    }
-
-    expiration {
-      expired_object_delete_marker = true
-    }
+  lifecycle {
+    destroy = false
   }
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "legacy_state" {
-  bucket = aws_s3_bucket.legacy_state.id
+removed {
+  from = aws_s3_bucket_server_side_encryption_configuration.legacy_state
 
-  rule {
-    bucket_key_enabled = false
-
-    apply_server_side_encryption_by_default {
-      sse_algorithm     = "aws:kms"
-      kms_master_key_id = data.aws_kms_alias.s3.arn
-    }
+  lifecycle {
+    destroy = false
   }
 }
 
-resource "aws_s3_bucket_public_access_block" "legacy_state" {
-  bucket = aws_s3_bucket.legacy_state.id
+removed {
+  from = aws_s3_bucket_public_access_block.legacy_state
 
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}
-
-resource "aws_s3_bucket_ownership_controls" "legacy_state" {
-  bucket = aws_s3_bucket.legacy_state.id
-
-  rule {
-    object_ownership = "BucketOwnerEnforced"
+  lifecycle {
+    destroy = false
   }
 }
 
-resource "aws_s3_bucket_policy" "legacy_state" {
-  bucket = aws_s3_bucket.legacy_state.id
-  policy = data.aws_iam_policy_document.legacy_state.json
+removed {
+  from = aws_s3_bucket_ownership_controls.legacy_state
+
+  lifecycle {
+    destroy = false
+  }
 }
 
-data "aws_iam_policy_document" "legacy_state" {
-  statement {
-    sid    = "EnforcedTLS"
-    effect = "Deny"
+removed {
+  from = aws_s3_bucket_policy.legacy_state
 
-    principals {
-      type        = "*"
-      identifiers = ["*"]
-    }
-
-    actions = ["s3:*"]
-    resources = [
-      aws_s3_bucket.legacy_state.arn,
-      "${aws_s3_bucket.legacy_state.arn}/*",
-    ]
-
-    condition {
-      test     = "Bool"
-      variable = "aws:SecureTransport"
-      values   = ["false"]
-    }
-  }
-
-  statement {
-    sid    = "RootAccess"
-    effect = "Allow"
-
-    principals {
-      type        = "AWS"
-      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
-    }
-
-    actions = ["s3:*"]
-    resources = [
-      aws_s3_bucket.legacy_state.arn,
-      "${aws_s3_bucket.legacy_state.arn}/*",
-    ]
+  lifecycle {
+    destroy = false
   }
 }

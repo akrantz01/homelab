@@ -56,40 +56,26 @@ data "aws_iam_policy_document" "state_key_policy" {
   }
 }
 
-resource "aws_kms_key" "legacy_state" {
-  description = "OpenTofu state and plan encryption"
-
-  key_usage                = "ENCRYPT_DECRYPT"
-  customer_master_key_spec = "SYMMETRIC_DEFAULT"
-  enable_key_rotation      = true
-  deletion_window_in_days  = 30
+removed {
+  from = aws_kms_key.legacy_state
 
   lifecycle {
-    prevent_destroy = true
+    destroy = false
   }
 }
 
-resource "aws_kms_alias" "legacy_state" {
-  name          = "alias/terraform-state"
-  target_key_id = aws_kms_key.legacy_state.key_id
+removed {
+  from = aws_kms_alias.legacy_state
+
+  lifecycle {
+    destroy = false
+  }
 }
 
-resource "aws_kms_key_policy" "legacy_state" {
-  key_id = aws_kms_key.legacy_state.key_id
-  policy = data.aws_iam_policy_document.legacy_state_key_policy.json
-}
+removed {
+  from = aws_kms_key_policy.legacy_state
 
-data "aws_iam_policy_document" "legacy_state_key_policy" {
-  statement {
-    sid    = "RootUserPermissions"
-    effect = "Allow"
-
-    principals {
-      type        = "AWS"
-      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
-    }
-
-    actions   = ["kms:*"]
-    resources = ["*"]
+  lifecycle {
+    destroy = false
   }
 }
