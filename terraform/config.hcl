@@ -28,6 +28,6 @@ locals {
 
   state = {
     bucket         = "tfstate-akrantz01-homelab"
-    encryption_key = "arn:aws:kms:${local.aws.region}:${local.aws.account_id}:alias/terraform-state"
+    encryption_key = "arn:aws:kms:${local.aws.region}:393915987252:alias/terraform-state"
   }
 }
