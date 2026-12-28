@@ -5,7 +5,7 @@ import {
 
 resource "aws_organizations_organization" "organization" {
   feature_set          = "ALL"
-  enabled_policy_types = ["SERVICE_CONTROL_POLICY"]
+  enabled_policy_types = ["RESOURCE_CONTROL_POLICY", "SERVICE_CONTROL_POLICY"]
 
   aws_service_access_principals = [
     "account.amazonaws.com",

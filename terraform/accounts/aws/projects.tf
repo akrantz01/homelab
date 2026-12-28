@@ -2,14 +2,6 @@ data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
-data "aws_s3_bucket" "state" {
-  bucket = var.state_bucket
-}
-
-data "aws_kms_key" "state" {
-  key_id = var.state_encryption_key
-}
-
 locals {
   project_state_name    = "ProjectTerraformState"
   project_state_arn     = "arn:aws:iam::${var.aws_management_account_id}:policy/${local.project_state_name}"
