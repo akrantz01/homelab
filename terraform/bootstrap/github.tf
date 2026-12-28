@@ -65,6 +65,10 @@ resource "github_repository_environment" "accounts" {
     protected_branches     = true
     custom_branch_policies = false
   }
+
+  lifecycle {
+    ignore_changes = [can_admins_bypass, deployment_branch_policy]
+  }
 }
 
 resource "github_repository_environment" "plan" {
