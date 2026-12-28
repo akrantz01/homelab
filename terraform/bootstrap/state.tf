@@ -59,10 +59,6 @@ resource "aws_s3_bucket_policy" "state" {
 
   bucket = aws_s3_bucket.state.id
   policy = data.aws_iam_policy_document.state.json
-
-  lifecycle {
-    ignore_changes = [policy]
-  }
 }
 
 data "aws_iam_policy_document" "state" {
@@ -105,6 +101,25 @@ data "aws_iam_policy_document" "state" {
       aws_s3_bucket.state.arn,
       "${aws_s3_bucket.state.arn}/*",
     ]
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "state" {
+  provider = aws.state
+
+  bucket = aws_s3_bucket.state.id
+
+  rule {
+    id     = "expire-old-versions"
+    status = "Enabled"
+
+    noncurrent_version_expiration {
+      noncurrent_days = 90
+    }
+
+    expiration {
+      expired_object_delete_marker = true
+    }
   }
 }
 

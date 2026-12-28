@@ -32,10 +32,6 @@ resource "aws_kms_key_policy" "state" {
 
   key_id = aws_kms_key.state.key_id
   policy = data.aws_iam_policy_document.state_key_policy.json
-
-  lifecycle {
-    ignore_changes = [policy]
-  }
 }
 
 data "aws_iam_policy_document" "state_key_policy" {
