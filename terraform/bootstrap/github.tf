@@ -62,12 +62,22 @@ resource "github_repository_environment" "accounts" {
   can_admins_bypass = false
 
   deployment_branch_policy {
-    protected_branches     = true
-    custom_branch_policies = false
+    protected_branches     = false
+    custom_branch_policies = true
   }
 
   lifecycle {
     ignore_changes = [can_admins_bypass, deployment_branch_policy]
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "accounts" {
+  repository     = data.github_repository.source.name
+  environment    = github_repository_environment.accounts.environment
+  branch_pattern = "main"
+
+  lifecycle {
+    ignore_changes = [branch_pattern]
   }
 }
 
