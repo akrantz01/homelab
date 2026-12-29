@@ -29,3 +29,14 @@ resource "aws_organizations_account" "state" {
     ignore_changes  = [email]
   }
 }
+
+resource "aws_organizations_account" "identity" {
+  name      = "Identity"
+  email     = format(var.aws_account_email, "identity")
+  parent_id = aws_organizations_organization.organization.roots[0].id
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [email]
+  }
+}

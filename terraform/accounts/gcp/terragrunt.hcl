@@ -3,6 +3,10 @@ include "root" {
   expose = true
 }
 
+include "provider_github" {
+  path = find_in_parent_folders("providers/github.hcl")
+}
+
 include "provider_google" {
   path = find_in_parent_folders("providers/google.hcl")
 }
@@ -19,4 +23,5 @@ terraform {
 
 inputs = {
   gcp_organization_id = include.root.locals.config.gcp.organization_id
+  gcp_billing_account = include.root.locals.config.gcp.billing_account
 }
