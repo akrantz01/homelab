@@ -40,3 +40,9 @@ resource "aws_organizations_account" "identity" {
     ignore_changes  = [email]
   }
 }
+
+module "identity_role" {
+  source = "../../modules/aws-account-role"
+
+  account_id = aws_organizations_account.identity.id
+}

@@ -17,6 +17,12 @@ resource "aws_organizations_account" "state" {
 
   lifecycle {
     prevent_destroy = true
-    ignore_changes  = [name, parent_id, tags]
+    ignore_changes  = [email, tags]
   }
+}
+
+module "state_role" {
+  source = "../modules/aws-account-role"
+
+  account_id = aws_organizations_account.state.id
 }

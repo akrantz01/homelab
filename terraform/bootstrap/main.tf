@@ -28,7 +28,7 @@ provider "aws" {
   region = var.aws_region
 
   assume_role {
-    role_arn = "arn:aws:iam::${aws_organizations_account.state.id}:role/OrganizationAccountAccessRole"
+    role_arn = module.state_role.arn
   }
 
   default_tags {
