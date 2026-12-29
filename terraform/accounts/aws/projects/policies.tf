@@ -23,7 +23,7 @@ data "aws_iam_policy_document" "project_guardrails" {
       "iam:Update*",
     ]
     resources = [
-      "arn:aws:iam::*:role/projects/*",
+      "arn:aws:iam::*:role/GitHubActionsAccessRole",
       "arn:aws:iam::*:role/OrganizationAccountAccessRole",
       "arn:aws:iam::*:oidc-provider/*",
     ]

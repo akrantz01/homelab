@@ -1,22 +1,18 @@
-variable "github_oidc_provider_arn" {
+variable "aws_account_role_arn" {
   type        = string
-  description = "The ARN of the GitHub Actions OIDC identity provider in AWS"
+  description = "The ARN of OrganizationAccountAccessRole in the project's AWS account"
 }
 
 variable "state_bucket" {
   type = object({
     name   = string
+    arn    = string
     region = string
   })
   description = "The bucket holding Terraform state"
 }
 
-variable "state_policy_arn" {
+variable "state_encryption_key_arn" {
   type        = string
-  description = "The ARN of the shared policy granting projects access to their Terraform state"
-}
-
-variable "boundary_policy_arn" {
-  type        = string
-  description = "The ARN of the shared permissions boundary for project roles"
+  description = "The ARN of the KMS key encrypting Terraform state"
 }

@@ -3,12 +3,6 @@ variable "repository" {
   description = "The name of the project's GitHub repository"
 }
 
-variable "prefix" {
-  type        = string
-  default     = null
-  description = "The prefix of resource names the project may manage (defaults to the repository name)"
-}
-
 variable "refs" {
   type        = list(string)
   default     = []
@@ -36,25 +30,16 @@ variable "environments" {
   }
 }
 
-variable "github_oidc_provider_arn" {
-  type        = string
-  description = "The ARN of the GitHub Actions OIDC identity provider in AWS"
-}
-
-variable "boundary_policy_arn" {
-  type        = string
-  description = "The ARN of the shared permissions boundary for project roles"
-}
-
-variable "state_policy_arn" {
-  type        = string
-  description = "The ARN of the shared policy granting access to the Terraform state of the repository named by the role's Project tag"
-}
-
 variable "state_bucket" {
   type = object({
     name   = string
+    arn    = string
     region = string
   })
   description = "The bucket holding Terraform state"
+}
+
+variable "state_encryption_key_arn" {
+  type        = string
+  description = "The ARN of the KMS key encrypting Terraform state"
 }

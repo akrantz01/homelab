@@ -1,7 +1,7 @@
 locals {
   state_principal_arns = [
     "arn:aws:iam::*:role/HomelabEnvironment*",
-    "arn:aws:iam::*:role/projects/*", # TODO: refine
+    "arn:aws:iam::*:role/GitHubActionsAccessRole",
   ]
 }
 

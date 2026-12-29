@@ -28,9 +28,9 @@ output "role_arn" {
   description = "The ARN of the role the project assumes"
 }
 
-output "state_policy_arn" {
-  value       = var.state_policy_arn
-  description = "The ARN of the shared policy granting the project access to its Terraform state"
+output "state_policy_name" {
+  value       = aws_iam_role_policy.state.name
+  description = "The name of the inline policy granting the project access to its Terraform state"
 }
 
 output "state_key" {

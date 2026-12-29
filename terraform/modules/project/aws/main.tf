@@ -17,10 +17,10 @@ resource "aws_iam_role_policy" "project" {
 
 resource "aws_iam_role_policies_exclusive" "project" {
   role_name    = var.project.role_name
-  policy_names = [for policy in aws_iam_role_policy.project : policy.name]
+  policy_names = concat([var.project.state_policy_name], [for policy in aws_iam_role_policy.project : policy.name])
 }
 
 resource "aws_iam_role_policy_attachments_exclusive" "project" {
   role_name   = var.project.role_name
-  policy_arns = concat([var.project.state_policy_arn], var.policy_arns)
+  policy_arns = var.policy_arns
 }
