@@ -3,9 +3,9 @@ variable "aws_organization_id" {
   description = "The ID of the AWS organization"
 }
 
-variable "aws_management_account_id" {
+variable "aws_organization_root_id" {
   type        = string
-  description = "The ID of the AWS organization's management account"
+  description = "The ID of the AWS organization's root"
 }
 
 variable "aws_state_account_id" {
