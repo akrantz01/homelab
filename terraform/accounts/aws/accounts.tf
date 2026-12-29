@@ -6,7 +6,7 @@ import {
 resource "aws_organizations_account" "management" {
   name      = "Management"
   email     = "admin@krantz.dev"
-  parent_id = aws_organizations_organization.organization.roots[0].id
+  parent_id = local.root_id
 
   lifecycle {
     prevent_destroy = true
@@ -22,7 +22,7 @@ import {
 resource "aws_organizations_account" "state" {
   name      = "TerraformState"
   email     = format(var.aws_account_email, "terraform-state")
-  parent_id = aws_organizations_organization.organization.roots[0].id
+  parent_id = local.root_id
 
   lifecycle {
     prevent_destroy = true
@@ -33,7 +33,7 @@ resource "aws_organizations_account" "state" {
 resource "aws_organizations_account" "identity" {
   name      = "Identity"
   email     = format(var.aws_account_email, "identity")
-  parent_id = aws_organizations_organization.organization.roots[0].id
+  parent_id = local.root_id
 
   lifecycle {
     prevent_destroy = true

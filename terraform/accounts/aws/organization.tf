@@ -18,3 +18,7 @@ resource "aws_organizations_organization" "organization" {
     ignore_changes  = [feature_set]
   }
 }
+
+locals {
+  root_id = aws_organizations_organization.organization.roots[0].id
+}
