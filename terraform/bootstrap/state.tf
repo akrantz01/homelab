@@ -1,3 +1,10 @@
+locals {
+  state_principal_arns = [
+    "arn:aws:iam::*:role/HomelabEnvironment*",
+    "arn:aws:iam::*:role/projects/*", # TODO: refine
+  ]
+}
+
 resource "aws_s3_bucket" "state" {
   provider = aws.state
 
@@ -89,11 +96,8 @@ data "aws_iam_policy_document" "state" {
     effect = "Allow"
 
     principals {
-      type = "AWS"
-      identifiers = [
-        "arn:aws:iam::${aws_organizations_account.state.id}:root",
-        "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root",
-      ]
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
     }
 
     actions = ["s3:*"]
@@ -101,6 +105,39 @@ data "aws_iam_policy_document" "state" {
       aws_s3_bucket.state.arn,
       "${aws_s3_bucket.state.arn}/*",
     ]
+  }
+
+  statement {
+    sid    = "OrganizationAccess"
+    effect = "Allow"
+
+    principals {
+      type        = "AWS"
+      identifiers = ["*"]
+    }
+
+    actions = [
+      "s3:ListBucket",
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject",
+    ]
+    resources = [
+      aws_s3_bucket.state.arn,
+      "${aws_s3_bucket.state.arn}/*",
+    ]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:PrincipalOrgID"
+      values   = [aws_organizations_organization.organization.id]
+    }
+
+    condition {
+      test     = "ArnLike"
+      variable = "aws:PrincipalArn"
+      values   = local.state_principal_arns
+    }
   }
 }
 
