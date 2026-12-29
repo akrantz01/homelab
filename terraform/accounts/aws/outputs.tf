@@ -20,3 +20,20 @@ output "project_boundary_policy_arn" {
   value       = aws_iam_policy.project_boundary.arn
   description = "The ARN of the permissions boundary for project roles"
 }
+
+output "state_bucket_arn" {
+  value       = data.aws_s3_bucket.state.arn
+  description = "The ARN of the bucket holding Terraform state"
+}
+
+output "state_encryption_key_arn" {
+  value       = data.aws_kms_key.state.arn
+  description = "The ARN of the key encrypting Terraform state"
+}
+
+output "project_account_role_arns" {
+  value = {
+    tailfed = module.tailfed_role.arn
+  }
+  description = "The ARN of OrganizationAccountAccessRole in each project's account, keyed by repository"
+}
