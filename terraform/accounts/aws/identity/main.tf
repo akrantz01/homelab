@@ -66,26 +66,14 @@ resource "aws_iam_role_policy" "plan" {
   policy = data.aws_iam_policy_document.plan.json
 }
 
-resource "aws_iam_role" "plan_access" {
-  provider = aws.identity
+module "plan_access_role" {
+  source = "../../../modules/aws-plan-access-role"
 
-  name        = "PlanAccessRole"
-  description = "Read-only access for the plan environment's role in the identity account"
+  providers = {
+    aws = aws.identity
+  }
 
-  assume_role_policy = data.aws_iam_policy_document.plan_access_trust.json
-}
-
-resource "aws_iam_role_policy_attachments_exclusive" "plan_access" {
-  provider = aws.identity
-
-  role_name   = aws_iam_role.plan_access.name
-  policy_arns = [data.aws_iam_policy.read_only_access.arn]
-}
-
-data "aws_iam_policy" "read_only_access" {
-  provider = aws.identity
-
-  name = "ReadOnlyAccess"
+  plan_role_arn = aws_iam_role.plan.arn
 }
 
 resource "github_actions_environment_variable" "plan_role" {

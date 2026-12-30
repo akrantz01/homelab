@@ -82,16 +82,3 @@ data "aws_iam_policy_document" "plan" {
     resources = [data.aws_kms_key.state.arn]
   }
 }
-
-data "aws_iam_policy_document" "plan_access_trust" {
-  statement {
-    effect = "Allow"
-
-    principals {
-      type        = "AWS"
-      identifiers = [aws_iam_role.plan.arn]
-    }
-
-    actions = ["sts:AssumeRole"]
-  }
-}
