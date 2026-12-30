@@ -18,6 +18,11 @@ variable "aws_account_email" {
   description = "The email address of new AWS accounts, with %s standing for the account's name"
 }
 
+variable "aws_plan_role_arn" {
+  type        = string
+  description = "The ARN of the plan environment's role in the identity account"
+}
+
 variable "state_bucket" {
   type        = string
   description = "The name of the S3 bucket holding the Terraform state"

@@ -1,3 +1,11 @@
+data "aws_s3_bucket" "state" {
+  bucket = var.state_bucket
+}
+
+data "aws_kms_key" "state" {
+  key_id = var.state_encryption_key
+}
+
 resource "aws_organizations_policy" "state_protection" {
   name        = "TerraformStateProtection"
   description = "Keeps the Terraform state bucket and key inside the organization and prevents deleting or disabling them"

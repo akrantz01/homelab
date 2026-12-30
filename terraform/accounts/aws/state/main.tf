@@ -23,10 +23,31 @@ resource "aws_organizations_account" "state" {
   }
 }
 
-data "aws_s3_bucket" "state" {
-  bucket = var.state_bucket
+module "state_role" {
+  source = "../../../modules/aws-account-role"
+
+  account_id = aws_organizations_account.state.id
 }
 
-data "aws_kms_key" "state" {
-  key_id = var.state_encryption_key
+provider "aws" {
+  alias  = "state"
+  region = var.aws_region
+
+  assume_role {
+    role_arn = module.state_role.arn
+  }
+
+  default_tags {
+    tags = var.aws_default_tags
+  }
+}
+
+module "plan_access_role" {
+  source = "../../../modules/aws-plan-access-role"
+
+  providers = {
+    aws = aws.state
+  }
+
+  plan_role_arn = var.aws_plan_role_arn
 }

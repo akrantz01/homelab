@@ -28,3 +28,26 @@ module "tailfed_role" {
 
   account_id = aws_organizations_account.tailfed.id
 }
+
+provider "aws" {
+  alias  = "tailfed"
+  region = var.aws_region
+
+  assume_role {
+    role_arn = module.tailfed_role.arn
+  }
+
+  default_tags {
+    tags = var.aws_default_tags
+  }
+}
+
+module "tailfed_plan_access_role" {
+  source = "../../../modules/aws-plan-access-role"
+
+  providers = {
+    aws = aws.tailfed
+  }
+
+  plan_role_arn = var.aws_plan_role_arn
+}
