@@ -31,19 +31,3 @@ resource "aws_organizations_organization" "organization" {
 locals {
   root_id = aws_organizations_organization.organization.roots[0].id
 }
-
-import {
-  to = aws_organizations_account.management
-  id = var.aws_management_account_id
-}
-
-resource "aws_organizations_account" "management" {
-  name      = "Management"
-  email     = "admin@krantz.dev"
-  parent_id = local.root_id
-
-  lifecycle {
-    prevent_destroy = true
-    ignore_changes  = [email]
-  }
-}
