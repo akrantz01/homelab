@@ -1,5 +1,5 @@
 locals {
-  secrets = yamldecode(sops_decrypt_file("${get_repo_root()}/secrets/github/terraform.yaml"))
+  config = read_terragrunt_config("${get_repo_root()}/terraform/config.hcl").locals
 }
 
 generate "provider_tailscale" {
@@ -9,5 +9,5 @@ generate "provider_tailscale" {
 }
 
 inputs = {
-  tailscale_tailnet = local.secrets.tailscale.tailnet
+  tailscale_tailnet = local.config.tailscale.tailnet
 }

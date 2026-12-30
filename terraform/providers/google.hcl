@@ -1,5 +1,5 @@
 locals {
-  secrets = yamldecode(sops_decrypt_file("${get_repo_root()}/secrets/github/terraform.yaml"))
+  config = read_terragrunt_config("${get_repo_root()}/terraform/config.hcl").locals
 }
 
 generate "provider_google" {
@@ -9,8 +9,7 @@ generate "provider_google" {
 }
 
 inputs = {
-  gcp_project = local.secrets.gcp.project
-  gcp_region  = local.secrets.regions.gcp
+  gcp_region = local.config.gcp.region
   gcp_default_labels = {
     managed-by = "terraform"
     repository = "alex_homelab"

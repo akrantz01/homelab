@@ -1,0 +1,12 @@
+include "root" {
+  path   = find_in_parent_folders("root.hcl")
+  expose = true
+}
+
+include "provider_aws" {
+  path = find_in_parent_folders("providers/aws.hcl")
+}
+
+inputs = {
+  aws_organization_id = include.root.locals.config.aws.organization_id
+}

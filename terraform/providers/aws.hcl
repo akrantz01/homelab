@@ -1,5 +1,15 @@
 locals {
-  secrets = yamldecode(sops_decrypt_file("${get_repo_root()}/secrets/github/terraform.yaml"))
+  config = read_terragrunt_config("${get_repo_root()}/terraform/config.hcl").locals
+
+  unit       = trimprefix(get_terragrunt_dir(), "${get_repo_root()}/terraform/")
+  plan_in_ci = get_terraform_command() == "plan" && get_env("GITHUB_ACTIONS", "") == "true"
+
+  apply_role_names = {
+    accounts     = "OrganizationAccountAccessRole"
+    projects     = "OrganizationAccountAccessRole"
+    platform     = "PlatformAccessRole"
+    applications = "ApplicationsAccessRole"
+  }
 }
 
 generate "provider_aws" {
@@ -9,10 +19,13 @@ generate "provider_aws" {
 }
 
 inputs = {
-  aws_region = local.secrets.regions.aws
+  aws_region = local.config.aws.region
   aws_default_tags = {
     ManagedBy  = "Terraform"
     Repository = "alex/homelab"
-    Unit       = trimprefix(get_terragrunt_dir(), "${get_repo_root()}/terraform/")
+    Unit       = local.unit
   }
+
+  aws_assume_role_name       = local.plan_in_ci ? "PlanAccessRole" : lookup(local.apply_role_names, split("/", local.unit)[0], null)
+  aws_assume_role_account_id = local.plan_in_ci ? local.config.aws.management_account_id : null
 }

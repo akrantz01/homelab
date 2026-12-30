@@ -8,5 +8,5 @@ include "provider_cloudflare" {
 }
 
 inputs = {
-  account_id = include.root.locals.secrets.cloudflare.account_id
+  account_id = include.root.locals.config.cloudflare.account_id
 }

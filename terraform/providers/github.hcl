@@ -1,5 +1,5 @@
 locals {
-  secrets = yamldecode(sops_decrypt_file("${get_repo_root()}/secrets/github/terraform.yaml"))
+  config = read_terragrunt_config("${get_repo_root()}/terraform/config.hcl").locals
 }
 
 generate "provider_github" {
@@ -9,6 +9,5 @@ generate "provider_github" {
 }
 
 inputs = {
-  github_owner = local.secrets.github.owner
-  github_app   = local.secrets.github.app
+  github_owner = local.config.github.owner
 }

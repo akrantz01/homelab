@@ -1,0 +1,7 @@
+---
+paths:
+  .github/workflows/terraform-*.yml:
+    # TODO: remove once rhysd/actionlint#648 and/or rhysd/actionlint#669 are closed
+    ignore:
+      - 'missing input "app-id" which is required by action "actions/create-github-app-token@v3"'
+      - 'input "client-id" is not defined in action "actions/create-github-app-token@v3"'

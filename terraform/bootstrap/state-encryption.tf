@@ -1,4 +1,6 @@
 resource "aws_kms_key" "state" {
+  provider = aws.state
+
   description = "OpenTofu state and plan encryption"
 
   key_usage                = "ENCRYPT_DECRYPT"
@@ -12,30 +14,37 @@ resource "aws_kms_key" "state" {
 }
 
 resource "aws_kms_alias" "state" {
+  provider = aws.state
+
   name          = "alias/terraform-state"
   target_key_id = aws_kms_key.state.key_id
 
   lifecycle {
     postcondition {
       condition     = self.arn == var.state_encryption_key
-      error_message = "State encryption key must be updated in SOPS"
+      error_message = "State encryption key must be updated in config.hcl"
     }
   }
 }
 
 resource "aws_kms_key_policy" "state" {
+  provider = aws.state
+
   key_id = aws_kms_key.state.key_id
   policy = data.aws_iam_policy_document.state_key_policy.json
 }
 
 data "aws_iam_policy_document" "state_key_policy" {
   statement {
-    sid    = "RootUserPermissions"
+    sid    = "AccountAccess"
     effect = "Allow"
 
     principals {
-      type        = "AWS"
-      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+      type = "AWS"
+      identifiers = [
+        "arn:aws:iam::${aws_organizations_account.state.id}:root",
+        "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root",
+      ]
     }
 
     actions   = ["kms:*"]
@@ -43,24 +52,51 @@ data "aws_iam_policy_document" "state_key_policy" {
   }
 
   statement {
-    sid    = "GitHubActions"
+    sid    = "OrganizationAccess"
     effect = "Allow"
 
     principals {
-      type = "AWS"
-      identifiers = [
-        aws_iam_role.plan.arn,
-        aws_iam_role.apply.arn,
-      ]
+      type        = "AWS"
+      identifiers = ["*"]
     }
 
-    actions   = ["kms:GenerateDataKey", "kms:Decrypt"]
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
     resources = ["*"]
 
     condition {
       test     = "StringEquals"
-      variable = "kms:EncryptionContext:repository"
-      values   = [data.github_repository.source.full_name]
+      variable = "aws:PrincipalOrgID"
+      values   = [aws_organizations_organization.organization.id]
     }
+
+    condition {
+      test     = "ArnLike"
+      variable = "aws:PrincipalArn"
+      values   = local.state_principal_arns
+    }
+  }
+}
+
+removed {
+  from = aws_kms_key.legacy_state
+
+  lifecycle {
+    destroy = false
+  }
+}
+
+removed {
+  from = aws_kms_alias.legacy_state
+
+  lifecycle {
+    destroy = false
+  }
+}
+
+removed {
+  from = aws_kms_key_policy.legacy_state
+
+  lifecycle {
+    destroy = false
   }
 }

@@ -1,31 +1,27 @@
-# Bootstrapping
+# Bootstrap
 
-A subproject used to bootstrap the initial infrastructure. Requires elevated permissions to deploy.
+The minimum that lets the rest of the repository take over. It is applied only
+locally, with administrator credentials (`just plan bootstrap`,
+`just apply bootstrap`), and `terragrunt run --all` always skips it.
 
-This project can only be applied locally and is always skipped by `terragrunt --all run`.
+Bootstraps my homelab environment so that management via Terragrunt can take over automatically. This project should only be run locally and assumes administrator credentials are available.
 
-<table>
-    <thead>
-        <tr>
-            <th>Provider</th>
-            <th>Permissions</th>
-            <th>Instructions</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>GitHub</td>
-            <td>
-                <ul>
-                    <li>Actions: read</li>
-                    <li>Administration: write</li>
-                    <li>Environments: write</li>
-                    <li>Secrets: write</li>
-                </ul>
-            </td>
-            <td>
-                Create a new <a href="https://github.com/settings/personal-access-tokens/new?name=Homelab+Bootstrap&target_name=akrantz01&description=Used+for+bootstrapping+my+homelab+infrastructure+from+https%3A%2F%2Fgithub.com%2Fakrantz01%2Fhomelab&expires_in=30&administration=write&actions=read&secrets=write&actions_variables=write&environments=write">fine-grained access token</a> and export the <code>GITHUB_TOKEN</code> environment variable.
-            </td>
-        </tr>
-    </tbody>
-</table>
+The project is skipped by `terragrunt run --all` so the following commands must be used:
+
+```
+# Plan any changes
+just plan boostrap
+
+# Apply the changes
+just apply bootstrap
+```
+
+| Provider   | Source                       |
+| ---------- | ---------------------------- |
+| AWS        | Shell                        |
+| GCP        | Shell                        |
+| B2         | [`secrets/bootstrap.yaml`][] |
+| GitHub     | [`secrets/bootstrap.yaml`][] |
+| Tailscale  | [`secrets/bootstrap.yaml`][] |
+
+[`secrets/bootstrap.yaml`]: ../../secrets/bootstrap.yaml

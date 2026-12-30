@@ -58,27 +58,34 @@ validate:
     terragrunt run --all validate
 
 # Create a plan
-plan unit="": (_run unit "plan")
+plan *units: (_run "plan" units)
 
 # Apply the configuration
-apply unit="": (_run unit "apply")
+apply *units: (_run "apply" units)
 
 [private]
-_run unit command:
+_run command *units:
     #!/usr/bin/env bash
     set -euo pipefail
-    if [[ -z "{{ unit }}" ]]; then
-        flags=()
-        [[ "{{ command }}" == apply ]] && flags=(--no-auto-approve --parallelism 1)
-        exec terragrunt run --all "${flags[@]}" -- "{{ command }}"
-    fi
-    if [[ ! -f "{{ unit }}/terragrunt.hcl" ]]; then
-        echo "error: '{{ unit }}' is not a unit" >&2
-        echo "expected one of:" >&2
-        terragrunt find >&2
-        exit 1
-    fi
-    exec terragrunt run --working-dir "{{ unit }}" -- "{{ command }}"
+
+    flags=(--all)
+    [[ "{{ command }}" == "apply" ]] && flags+=(--no-auto-approve --parallelism=1)
+
+    for filter in {{ units }}; do
+        filter="$(sed 's:/*$::' <<< "$filter")"
+        if [[ -f "$filter/terragrunt.hcl" ]]; then
+            flags+=(--filter="$filter")
+        elif [[ "$(find "$filter" -name terragrunt.hcl -type f ! -path '*/.terragrunt-cache/*' | wc -l)" -gt 0 ]]; then
+            flags+=(--filter="$filter/**")
+        else
+            echo "error: '$filter' is not a unit or a directory containing a unit" >&2
+            echo "expected one of:" >&2
+            terragrunt find >&2
+            exit 1
+        fi
+    done
+
+    exec terragrunt run "${flags[@]}" -- "{{ command }}"
 
 # Checks to run in CI
 ci: check-versions check-format lint validate

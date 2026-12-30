@@ -22,34 +22,18 @@ module "project" {
   repository = "tailfed"
   refs       = ["refs/heads/main", "refs/tags/*"]
 
-  github_oidc_provider_arn = var.github_oidc_provider_arn
   state_bucket             = var.state_bucket
-  state_policy_arn         = var.state_policy_arn
-  boundary_policy_arn      = var.boundary_policy_arn
+  state_encryption_key_arn = var.state_encryption_key_arn
 }
 
 module "aws" {
   source = "../../modules/project/aws"
 
-  providers = {
-    aws = aws
-  }
-
   project = module.project
 
-  policies = {
-    Artifacts = data.aws_iam_policy_document.project_artifacts.json
-  }
+  policy_arns = [data.aws_iam_policy.administrator_access.arn]
 }
 
-data "aws_iam_policy_document" "project_artifacts" {
-  statement {
-    sid     = "ManageArtifactBuckets"
-    effect  = "Allow"
-    actions = ["s3:*"]
-    resources = [
-      "arn:aws:s3:::tailfed-artifacts",
-      "arn:aws:s3:::tailfed-artifacts/*"
-    ]
-  }
+data "aws_iam_policy" "administrator_access" {
+  name = "AdministratorAccess"
 }
