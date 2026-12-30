@@ -58,17 +58,17 @@ inputs = {
 
   forwarded_action_variables = {
     accounts = {
-      APP_ID = local.secrets.github.apps.accounts.id
+      APP_CLIENT_ID       = local.secrets.github.apps.accounts.client_id
       APP_INSTALLATION_ID = local.secrets.github.apps.accounts.installation_id
     }
     plan = {
-      APP_ID = local.secrets.github.apps.plan.id
+      APP_CLIENT_ID       = local.secrets.github.apps.plan.client_id
       APP_INSTALLATION_ID = local.secrets.github.apps.plan.installation_id
     }
   }
-  forwarded_action_secrets   = {
+  forwarded_action_secrets = {
     accounts = {
-      APP_PRIVATE_KEY = local.secrets.github.apps.accounts.private_key
+      APP_PRIVATE_KEY      = local.secrets.github.apps.accounts.private_key
       CLOUDFLARE_API_TOKEN = local.secrets.cloudflare.accounts
     }
     plan = {
