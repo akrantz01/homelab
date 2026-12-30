@@ -64,6 +64,12 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
 
+      - id: github
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
       - name: Set environment variables
         run: |
           echo "TG_OUT_DIR=$RUNNER_TEMP/plans" >> "$GITHUB_ENV"
@@ -73,7 +79,10 @@ jobs:
         run: terragrunt run --all -- plan -lock=false
         working-directory: terraform
         env:
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+          B2_APPLICATION_KEY_ID: ${{ vars.B2_APPLICATION_KEY_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.github.outputs.token }}
           TAILSCALE_AUDIENCE: ${{ vars.TAILSCALE_AUDIENCE }}
           TAILSCALE_OAUTH_CLIENT_ID: ${{ vars.TAILSCALE_OAUTH_CLIENT_ID }}
 

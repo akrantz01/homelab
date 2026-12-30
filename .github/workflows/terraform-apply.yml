@@ -22,10 +22,10 @@ defaults:
     working-directory: terraform
 
 jobs:
-  apply:
-    name: Apply
+  accounts:
+    name: Accounts
     runs-on: ubuntu-latest
-    environment: production
+    environment: accounts
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-nix
@@ -41,8 +41,58 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
 
-      - run: terragrunt run --all -- apply
+      - id: github
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - run: terragrunt run --all --filter './accounts/**' --filter './projects/**' -- apply
+        env:
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+          B2_APPLICATION_KEY_ID: ${{ vars.B2_APPLICATION_KEY_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.github.outputs.token }}
+          TAILSCALE_AUDIENCE: ${{ vars.TAILSCALE_AUDIENCE }}
+          TAILSCALE_OAUTH_CLIENT_ID: ${{ vars.TAILSCALE_OAUTH_CLIENT_ID }}
+
+  platform:
+    name: Platform
+    needs: accounts
+    runs-on: ubuntu-latest
+    environment: platform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-nix
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: ${{ github.event_name }}-${{ github.run_id }}-${{ github.job }}
+          aws-region: ca-central-1
+
+      - run: terragrunt run --all --filter './platform/**' -- apply
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TAILSCALE_AUDIENCE: ${{ vars.TAILSCALE_AUDIENCE }}
           TAILSCALE_OAUTH_CLIENT_ID: ${{ vars.TAILSCALE_OAUTH_CLIENT_ID }}
+
+  applications:
+    name: Applications
+    needs: platform
+    runs-on: ubuntu-latest
+    environment: applications
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-nix
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: ${{ github.event_name }}-${{ github.run_id }}-${{ github.job }}
+          aws-region: ca-central-1
+
+      - run: terragrunt run --all --filter './applications/**' -- apply
+        env:
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+          B2_APPLICATION_KEY_ID: ${{ vars.B2_APPLICATION_KEY_ID }}
