@@ -8,16 +8,6 @@
 
   components = {
     continuousDeployment.enable = true;
-    vpn = {
-      enable = true;
-      addresses = ["10.2.0.2" "2a07:b944::2:2"];
-      dns = ["1.1.1.1" "1.0.0.1"];
-      peer = {
-        # ProtonVPN US-NY#559
-        publicKey = "PXtm4zWbqySH2QGaI/5ivRVGXPwztXfzMbtoT9Ad0jE=";
-        endpoint = "31.13.189.226:51820";
-      };
-    };
 
     reverseProxy = {
       enable = true;
@@ -133,19 +123,15 @@
       };
     };
 
+    mediaDownloads = {
+      enable = true;
+      rdtclientDomain = "downloads.krantz.cloud";
+      cleanuparrDomain = "cleanup.krantz.cloud";
+    };
     streaming = {
       enable = true;
       domain = "watch.krantz.dev";
       listenAddresses = ["51.79.11.112" "[2607:5300:61:1039::112:1]"];
-    };
-    torrent = {
-      enable = true;
-      domain = "torrent.krantz.cloud";
-      proxyAuth = true;
-      paths = {
-        complete = "/srv/torrents/complete";
-        incomplete = "/srv/torrents/incomplete";
-      };
     };
     pvr = {
       enable = true;
