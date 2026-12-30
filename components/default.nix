@@ -10,6 +10,7 @@
     ./karakeep.nix
     ./git.nix
     ./mealie
+    ./media-downloads
     ./meilisearch.nix
     ./miniflux.nix
     ./pvr.nix

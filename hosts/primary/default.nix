@@ -133,6 +133,11 @@
       };
     };
 
+    mediaDownloads = {
+      enable = true;
+      rdtclientDomain = "downloads.krantz.cloud";
+      cleanuparrDomain = "cleanup.krantz.cloud";
+    };
     streaming = {
       enable = true;
       domain = "watch.krantz.dev";

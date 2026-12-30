@@ -34,6 +34,7 @@ inputs @ {
               sops-nix.nixosModules.sops
               tailfed.nixosModules.${system}.tailfed
               tangled.nixosModules.knot
+              "${nixpkgs-unstable}/nixos/modules/services/misc/cleanuparr.nix"
 
               "${self}/hosts/${host.hostname}"
               "${self}/common"
@@ -41,6 +42,9 @@ inputs @ {
               "${self}/secrets"
               {
                 _module.args = {inherit extra inputs host lib pkgs-stable pkgs-unstable self settings;};
+                # The Cleanuparr module is imported from nixpkgs-unstable,
+                # whose manual anchors are newer than the stable redirects.
+                documentation.nixos.checkRedirects = false;
               }
             ]
             ++ lib.lists.optional usesDisko disko.nixosModules.disko;
