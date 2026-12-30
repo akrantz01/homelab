@@ -8,15 +8,15 @@ terraform {
 }
 
 resource "aws_iam_role" "this" {
-  name        = "PlanAccessRole"
-  description = "Read-only access for the plan environment's role in the identity account"
+  name        = "${title(var.environment)}AccessRole"
+  description = "Access for the ${var.environment} environment's role in the identity account"
 
   assume_role_policy = data.aws_iam_policy_document.trust.json
 }
 
 resource "aws_iam_role_policy_attachments_exclusive" "this" {
   role_name   = aws_iam_role.this.name
-  policy_arns = [data.aws_iam_policy.read_only_access.arn]
+  policy_arns = concat([data.aws_iam_policy.read_only_access.arn], var.policy_arns)
 }
 
 data "aws_iam_policy_document" "trust" {
@@ -25,7 +25,7 @@ data "aws_iam_policy_document" "trust" {
 
     principals {
       type        = "AWS"
-      identifiers = [var.plan_role_arn]
+      identifiers = [var.trusted_role_arn]
     }
 
     actions = ["sts:AssumeRole"]

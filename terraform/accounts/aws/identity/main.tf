@@ -58,13 +58,14 @@ resource "aws_iam_role_policy" "plan" {
 }
 
 module "plan_access_role" {
-  source = "../../../modules/aws-plan-access-role"
+  source = "../../../modules/aws-access-role"
 
   providers = {
     aws = aws.identity
   }
 
-  plan_role_arn = aws_iam_role.plan.arn
+  environment      = "plan"
+  trusted_role_arn = aws_iam_role.plan.arn
 }
 
 resource "github_actions_environment_variable" "plan_role" {

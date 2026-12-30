@@ -34,11 +34,12 @@ provider "aws" {
 }
 
 module "plan_access_role" {
-  source = "../../../modules/aws-plan-access-role"
+  source = "../../../modules/aws-access-role"
 
   providers = {
     aws = aws.state
   }
 
-  plan_role_arn = var.aws_plan_role_arn
+  environment      = "plan"
+  trusted_role_arn = var.aws_plan_role_arn
 }
