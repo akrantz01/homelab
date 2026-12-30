@@ -46,7 +46,7 @@ resource "aws_iam_role" "plan" {
   name        = "HomelabEnvironmentPlan"
   description = "The role assumed by the plan environment in the ${data.github_repository.source.full_name} GitHub repository"
 
-  assume_role_policy = data.aws_iam_policy_document.plan_trust.json
+  assume_role_policy = data.aws_iam_policy_document.trust["plan"].json
 }
 
 resource "aws_iam_role_policy" "plan" {
@@ -73,4 +73,37 @@ resource "github_actions_environment_variable" "plan_role" {
   environment   = var.github_environments.plan
   variable_name = "AWS_ROLE_ARN"
   value         = aws_iam_role.plan.arn
+}
+
+locals {
+  tiers = toset(["platform", "applications"])
+}
+
+resource "aws_iam_role" "tier" {
+  provider = aws.identity
+  for_each = local.tiers
+
+  name        = "HomelabEnvironment${title(each.key)}"
+  description = "The role assumed by the ${var.github_environments[each.key]} environment in the ${data.github_repository.source.full_name} GitHub repository"
+
+  assume_role_policy = data.aws_iam_policy_document.trust[each.key].json
+}
+
+resource "aws_iam_role_policy" "tier" {
+  provider = aws.identity
+  for_each = local.tiers
+
+  name   = "${title(each.key)}Access"
+  role   = aws_iam_role.tier[each.key].name
+  policy = data.aws_iam_policy_document.tier[each.key].json
+}
+
+resource "github_actions_environment_variable" "tier_role" {
+  for_each = local.tiers
+
+  repository = data.github_repository.source.name
+
+  environment   = var.github_environments[each.key]
+  variable_name = "AWS_ROLE_ARN"
+  value         = aws_iam_role.tier[each.key].arn
 }
