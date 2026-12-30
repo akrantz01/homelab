@@ -71,17 +71,25 @@ in {
       }
     ];
 
+    users.groups.media = {};
     users.groups.rdtclient = {};
 
-    users.users.rdtclient = {
-      isSystemUser = true;
-      group = "rdtclient";
-    };
+    users.users =
+      {
+        rdtclient = {
+          isSystemUser = true;
+          group = "rdtclient";
+        };
+      }
+      // lib.optionalAttrs config.components.pvr.enable {
+        sonarr.extraGroups = ["media"];
+        radarr.extraGroups = ["media"];
+      };
 
     systemd.tmpfiles.rules = [
-      "d ${cfg.paths.downloads} 0755 rdtclient rdtclient -"
-      "d ${cfg.paths.downloads}/movies 0755 rdtclient rdtclient -"
-      "d ${cfg.paths.downloads}/tv 0755 rdtclient rdtclient -"
+      "d ${cfg.paths.downloads} 2775 rdtclient media -"
+      "d ${cfg.paths.downloads}/movies 2775 rdtclient media -"
+      "d ${cfg.paths.downloads}/tv 2775 rdtclient media -"
     ];
 
     systemd.services.rdtclient = {
@@ -103,9 +111,11 @@ in {
       serviceConfig = {
         User = "rdtclient";
         Group = "rdtclient";
+        SupplementaryGroups = ["media"];
         WorkingDirectory = "/var/lib/rdtclient";
         StateDirectory = "rdtclient";
         StateDirectoryMode = "0700";
+        UMask = "0002";
         ExecStart = "${rdtclient}/bin/rdtclient";
         Restart = "on-failure";
         RestartSec = 5;
@@ -127,9 +137,17 @@ in {
       };
     };
 
-    # RDTClient always listens on all interfaces. Only expose it through the
-    # reverse proxy by dropping direct connections, including from trusted
-    # interfaces such as the tailnet.
+    # Ensure that Radarr and Sonarr can delete/move downloaded files
+    systemd.services.sonarr.serviceConfig = lib.mkIf config.components.pvr.enable {
+      PrivateUsers = lib.mkForce false;
+      UMask = lib.mkForce "0002";
+    };
+    systemd.services.radarr.serviceConfig = lib.mkIf config.components.pvr.enable {
+      PrivateUsers = lib.mkForce false;
+      UMask = lib.mkForce "0002";
+    };
+
+    # Restrict RDTClient to local listening only since it always listens on all addresses (for some godforsaken reason)
     networking.nftables.tables.media-downloads-private = lib.mkIf config.networking.nftables.enable {
       family = "inet";
       content = ''
