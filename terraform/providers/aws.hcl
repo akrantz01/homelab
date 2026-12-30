@@ -1,5 +1,15 @@
 locals {
   config = read_terragrunt_config("${get_repo_root()}/terraform/config.hcl").locals
+
+  unit = trimprefix(get_terragrunt_dir(), "${get_repo_root()}/terraform/")
+  plan = get_terraform_command() == "plan"
+
+  apply_role_names = {
+    accounts     = "OrganizationAccountAccessRole"
+    projects     = "OrganizationAccountAccessRole"
+    platform     = "PlatformAccessRole"
+    applications = "ApplicationsAccessRole"
+  }
 }
 
 generate "provider_aws" {
@@ -13,6 +23,9 @@ inputs = {
   aws_default_tags = {
     ManagedBy  = "Terraform"
     Repository = "alex/homelab"
-    Unit       = trimprefix(get_terragrunt_dir(), "${get_repo_root()}/terraform/")
+    Unit       = local.unit
   }
+
+  aws_assume_role_name       = local.plan ? "PlanAccessRole" : lookup(local.apply_role_names, split("/", local.unit)[0], null)
+  aws_assume_role_account_id = local.plan ? local.config.aws.management_account_id : null
 }

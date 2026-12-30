@@ -16,7 +16,7 @@ provider "aws" {
   region = var.aws_region
 
   assume_role {
-    role_arn = module.identity.role_arn
+    role_arn = "arn:aws:iam::${module.identity.id}:role/${var.aws_assume_role_name}"
   }
 
   default_tags {

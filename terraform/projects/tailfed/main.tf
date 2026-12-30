@@ -11,24 +11,11 @@ terraform {
   }
 }
 
-provider "aws" {
-  alias  = "project"
-  region = var.aws_region
-
-  assume_role {
-    role_arn = var.aws_account_role_arn
-  }
-
-  default_tags {
-    tags = var.aws_default_tags
-  }
-}
-
 module "project" {
   source = "../../modules/project/core"
 
   providers = {
-    aws    = aws.project
+    aws    = aws
     github = github
   }
 
@@ -42,17 +29,11 @@ module "project" {
 module "aws" {
   source = "../../modules/project/aws"
 
-  providers = {
-    aws = aws.project
-  }
-
   project = module.project
 
   policy_arns = [data.aws_iam_policy.administrator_access.arn]
 }
 
 data "aws_iam_policy" "administrator_access" {
-  provider = aws.project
-
   name = "AdministratorAccess"
 }

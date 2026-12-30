@@ -1,8 +1,3 @@
-variable "aws_account_role_arn" {
-  type        = string
-  description = "The ARN of OrganizationAccountAccessRole in the project's AWS account"
-}
-
 variable "state_bucket" {
   type = object({
     name   = string

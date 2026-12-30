@@ -14,8 +14,8 @@ dependency "accounts_aws_projects" {
   config_path = "../../accounts/aws/projects"
 
   mock_outputs = {
-    account_role_arns = {
-      tailfed = "arn:aws:iam::000000000000:role/OrganizationAccountAccessRole"
+    account_ids = {
+      tailfed = "000000000000"
     }
   }
   mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
@@ -41,7 +41,7 @@ inputs = {
   # The artifacts bucket lives in us-east-1, not the default region
   aws_region = "us-east-1"
 
-  aws_account_role_arn     = dependency.accounts_aws_projects.outputs.account_role_arns["tailfed"]
-  state_bucket             = dependency.accounts_aws_state.outputs.state_bucket
-  state_encryption_key_arn = dependency.accounts_aws_state.outputs.state_encryption_key_arn
+  aws_assume_role_account_id = dependency.accounts_aws_projects.outputs.account_ids["tailfed"]
+  state_bucket               = dependency.accounts_aws_state.outputs.state_bucket
+  state_encryption_key_arn   = dependency.accounts_aws_state.outputs.state_encryption_key_arn
 }

@@ -48,6 +48,8 @@ terraform {
 }
 
 inputs = {
+  aws_assume_role_account_id = null
+
   state_bucket           = include.root.locals.config.state.bucket
   state_encryption_key   = include.root.locals.config.state.encryption_key
   aws_organization_id    = include.root.locals.config.aws.organization_id
