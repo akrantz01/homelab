@@ -21,7 +21,24 @@ terraform {
   }
 }
 
+dependency "github" {
+  config_path = "../github"
+
+  mock_outputs = {
+    environments = {
+      accounts     = "accounts"
+      platform     = "platform"
+      applications = "applications"
+      plan         = "plan"
+    }
+  }
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
+  mock_outputs_merge_strategy_with_state  = "shallow"
+}
+
 inputs = {
-  gcp_organization_id = include.root.locals.config.gcp.organization_id
-  gcp_billing_account = include.root.locals.config.gcp.billing_account
+  gcp_organization_id    = include.root.locals.config.gcp.organization_id
+  gcp_billing_account    = include.root.locals.config.gcp.billing_account
+  gcp_management_project = include.root.locals.config.gcp.management_project
+  github_environments    = dependency.github.outputs.environments
 }
