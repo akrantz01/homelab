@@ -3,7 +3,6 @@ locals {
     organization_id       = "o-kuf8ywax8j"
     management_account_id = "416515258441"
     state_account_id      = "393915987252"
-    account_email         = "admin+aws.%s@krantz.dev"
     region                = "ca-central-1"
   }
 

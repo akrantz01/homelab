@@ -13,7 +13,7 @@ resource "aws_organizations_organization" "organization" {
 
 resource "aws_organizations_account" "state" {
   name  = "TerraformState"
-  email = format(var.aws_account_email, "terraform-state")
+  email = "admin+aws.terraform-state@krantz.dev"
 
   lifecycle {
     prevent_destroy = true
@@ -21,8 +21,10 @@ resource "aws_organizations_account" "state" {
   }
 }
 
-module "state_role" {
-  source = "../modules/aws-account-role"
+resource "time_sleep" "state" {
+  create_duration = "60s"
 
-  account_id = aws_organizations_account.state.id
+  triggers = {
+    account_id = aws_organizations_account.state.id
+  }
 }

@@ -20,6 +20,10 @@ terraform {
       source  = "tailscale/tailscale"
       version = "0.30.0"
     }
+    time = {
+      source  = "hashicorp/time"
+      version = "0.14.2"
+    }
   }
 }
 
@@ -28,7 +32,7 @@ provider "aws" {
   region = var.aws_region
 
   assume_role {
-    role_arn = module.state_role.arn
+    role_arn = "arn:aws:iam::${time_sleep.state.triggers["account_id"]}:role/OrganizationAccountAccessRole"
   }
 
   default_tags {

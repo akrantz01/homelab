@@ -12,21 +12,12 @@ resource "aws_organizations_organizational_unit" "projects" {
   parent_id = var.aws_organization_root_id
 }
 
-resource "aws_organizations_account" "tailfed" {
+module "tailfed" {
+  source = "../../../modules/aws-account"
+
   name      = "Tailfed"
-  email     = format(var.aws_account_email, "project-tailfed")
+  email_tag = "project-tailfed"
   parent_id = aws_organizations_organizational_unit.projects.id
-
-  lifecycle {
-    prevent_destroy = true
-    ignore_changes  = [email]
-  }
-}
-
-module "tailfed_role" {
-  source = "../../../modules/aws-account-role"
-
-  account_id = aws_organizations_account.tailfed.id
 }
 
 provider "aws" {
@@ -34,7 +25,7 @@ provider "aws" {
   region = var.aws_region
 
   assume_role {
-    role_arn = module.tailfed_role.arn
+    role_arn = module.tailfed.role_arn
   }
 
   default_tags {

@@ -90,5 +90,5 @@ data "aws_iam_policy_document" "state_protection" {
 
 resource "aws_organizations_policy_attachment" "state_protection" {
   policy_id = aws_organizations_policy.state_protection.id
-  target_id = aws_organizations_account.state.id
+  target_id = module.state.id
 }

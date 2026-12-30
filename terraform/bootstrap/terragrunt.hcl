@@ -51,7 +51,6 @@ inputs = {
   state_bucket           = include.root.locals.config.state.bucket
   state_encryption_key   = include.root.locals.config.state.encryption_key
   aws_organization_id    = include.root.locals.config.aws.organization_id
-  aws_account_email      = include.root.locals.config.aws.account_email
   gcp_organization_id    = include.root.locals.config.gcp.organization_id
   gcp_customer_id        = include.root.locals.config.gcp.customer_id
   gcp_billing_account    = include.root.locals.config.gcp.billing_account

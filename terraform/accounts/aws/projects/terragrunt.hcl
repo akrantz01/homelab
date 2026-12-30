@@ -29,6 +29,5 @@ dependency "identity" {
 
 inputs = {
   aws_organization_root_id = dependency.organization.outputs.root_id
-  aws_account_email        = include.root.locals.config.aws.account_email
   aws_plan_role_arn        = dependency.identity.outputs.plan_role_arn
 }

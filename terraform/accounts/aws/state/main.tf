@@ -8,25 +8,16 @@ terraform {
 }
 
 import {
-  to = aws_organizations_account.state
+  to = module.state.aws_organizations_account.this
   id = var.aws_state_account_id
 }
 
-resource "aws_organizations_account" "state" {
+module "state" {
+  source = "../../../modules/aws-account"
+
   name      = "TerraformState"
-  email     = format(var.aws_account_email, "terraform-state")
+  email_tag = "terraform-state"
   parent_id = var.aws_organization_root_id
-
-  lifecycle {
-    prevent_destroy = true
-    ignore_changes  = [email]
-  }
-}
-
-module "state_role" {
-  source = "../../../modules/aws-account-role"
-
-  account_id = aws_organizations_account.state.id
 }
 
 provider "aws" {
@@ -34,7 +25,7 @@ provider "aws" {
   region = var.aws_region
 
   assume_role {
-    role_arn = module.state_role.arn
+    role_arn = module.state.role_arn
   }
 
   default_tags {

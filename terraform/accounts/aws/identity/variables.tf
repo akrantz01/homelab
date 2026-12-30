@@ -8,11 +8,6 @@ variable "aws_organization_root_id" {
   description = "The ID of the AWS organization's root"
 }
 
-variable "aws_account_email" {
-  type        = string
-  description = "The email address of new AWS accounts, with %s standing for the account's name"
-}
-
 variable "state_bucket" {
   type        = string
   description = "The name of the S3 bucket holding the Terraform state"

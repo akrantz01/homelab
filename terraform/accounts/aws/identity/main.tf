@@ -16,7 +16,7 @@ provider "aws" {
   region = var.aws_region
 
   assume_role {
-    role_arn = module.identity_role.arn
+    role_arn = module.identity.role_arn
   }
 
   default_tags {
@@ -24,21 +24,12 @@ provider "aws" {
   }
 }
 
-resource "aws_organizations_account" "identity" {
+module "identity" {
+  source = "../../../modules/aws-account"
+
   name      = "Identity"
-  email     = format(var.aws_account_email, "identity")
+  email_tag = "identity"
   parent_id = var.aws_organization_root_id
-
-  lifecycle {
-    prevent_destroy = true
-    ignore_changes  = [email]
-  }
-}
-
-module "identity_role" {
-  source = "../../../modules/aws-account-role"
-
-  account_id = aws_organizations_account.identity.id
 }
 
 resource "aws_iam_openid_connect_provider" "github" {

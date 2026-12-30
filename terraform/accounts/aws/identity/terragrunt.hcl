@@ -39,7 +39,6 @@ dependency "github" {
 inputs = {
   aws_organization_id      = include.root.locals.config.aws.organization_id
   aws_organization_root_id = dependency.organization.outputs.root_id
-  aws_account_email        = include.root.locals.config.aws.account_email
   state_bucket             = include.root.locals.config.state.bucket
   state_encryption_key     = include.root.locals.config.state.encryption_key
   github_environments      = dependency.github.outputs.environments
