@@ -89,6 +89,19 @@ data "aws_iam_policy_document" "tier" {
   for_each = local.tiers
 
   statement {
+    sid       = "TierAccess"
+    effect    = "Allow"
+    actions   = ["sts:AssumeRole"]
+    resources = ["arn:aws:iam::*:role/${title(each.key)}AccessRole"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceOrgID"
+      values   = [var.aws_organization_id]
+    }
+  }
+
+  statement {
     sid       = "StateBucket"
     effect    = "Allow"
     actions   = ["s3:ListBucket"]
