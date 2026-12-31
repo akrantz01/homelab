@@ -1,8 +1,7 @@
 # Bootstrap
 
 The minimum that lets the rest of the repository take over. It is applied only
-locally, with administrator credentials (`just plan bootstrap`,
-`just apply bootstrap`), and `terragrunt run --all` always skips it.
+locally, with administrator credentials (`just bootstrap plan/apply`), and `terragrunt run --all` always skips it.
 
 Bootstraps my homelab environment so that management via Terragrunt can take over automatically. This project should only be run locally and assumes administrator credentials are available.
 
@@ -16,12 +15,12 @@ just plan boostrap
 just apply bootstrap
 ```
 
-| Provider   | Source                       |
-| ---------- | ---------------------------- |
-| AWS        | Shell                        |
-| GCP        | Shell                        |
-| B2         | [`secrets/bootstrap.yaml`][] |
-| GitHub     | [`secrets/bootstrap.yaml`][] |
-| Tailscale  | [`secrets/bootstrap.yaml`][] |
+| Provider  | Source                       |
+| --------- | ---------------------------- |
+| AWS       | Shell                        |
+| GCP       | Shell                        |
+| B2        | [`secrets/bootstrap.yaml`][] |
+| GitHub    | [`secrets/bootstrap.yaml`][] |
+| Tailscale | [`secrets/bootstrap.yaml`][] |
 
 [`secrets/bootstrap.yaml`]: ../../secrets/bootstrap.yaml
