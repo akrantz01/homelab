@@ -78,6 +78,16 @@ resource "github_actions_environment_variable" "plan_workload_identity_provider"
   value         = google_iam_workload_identity_pool_provider.homelab.name
 }
 
+resource "github_actions_environment_variable" "tier_workload_identity_provider" {
+  for_each = toset(["platform", "applications"])
+
+  repository = data.github_repository.source.name
+
+  environment   = var.github_environments[each.key]
+  variable_name = "GCP_WORKLOAD_IDENTITY_PROVIDER"
+  value         = google_iam_workload_identity_pool_provider.homelab.name
+}
+
 resource "github_actions_environment_variable" "plan_service_account" {
   repository = data.github_repository.source.name
 
