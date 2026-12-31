@@ -1,0 +1,29 @@
+---
+name: Terraform Apply Summary
+description: Summarize a Terragrunt apply per unit and write the table to the job summary
+
+inputs:
+  working-directory:
+    description: The directory the apply ran from
+    required: false
+    default: terraform
+
+runs:
+  using: composite
+  steps:
+    - name: Summarize apply
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        : "${TG_REPORT_FILE:?must be set to the --report-file used for the apply}"
+
+        jq -c '.[] | {unit: .Name, result: .Result}' "$TG_REPORT_FILE" | while read -r entry; do
+          unit="$(jq -r .unit <<< "$entry")"
+          events="$(find "$unit/.terragrunt-cache" -path "*/$unit/tofu-events.json" 2> /dev/null | head -n 1)"
+          if [ -n "$events" ]; then
+            changes="$(jq -s 'map(select(.type == "change_summary" and .changes.operation == "apply")) | last | .changes' "$events")"
+          else
+            changes=null
+          fi
+          jq --argjson changes "$changes" '. + {changes: $changes}' <<< "$entry"
+        done | jq -s -r -f "$GITHUB_ACTION_PATH/summary.jq" >> "$GITHUB_STEP_SUMMARY"
