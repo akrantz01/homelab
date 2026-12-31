@@ -50,7 +50,7 @@ resource "google_service_account_iam_binding" "plan_workload_identity" {
 resource "google_organization_iam_member" "plan" {
   for_each = toset([
     "roles/iam.securityReviewer",
-    "roles/viewer",
+    "roles/reader",
   ])
 
   org_id = var.gcp_organization_id

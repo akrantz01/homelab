@@ -139,6 +139,29 @@ data "aws_iam_policy_document" "state" {
       values   = local.state_principal_arns
     }
   }
+
+  statement {
+    sid    = "BootstrapState"
+    effect = "Deny"
+
+    principals {
+      type        = "AWS"
+      identifiers = ["*"]
+    }
+
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject",
+    ]
+    resources = ["${aws_s3_bucket.state.arn}/bootstrap/*"]
+
+    condition {
+      test     = "ArnLike"
+      variable = "aws:PrincipalArn"
+      values   = local.state_principal_arns
+    }
+  }
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "state" {

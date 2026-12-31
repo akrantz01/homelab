@@ -49,7 +49,13 @@ jobs:
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
 
-      - run: terragrunt run --all --filter './accounts/**' --filter './projects/**' -- apply
+      - name: Set environment variables
+        run: |
+          echo "TG_REPORT_FILE=$RUNNER_TEMP/terragrunt-report.json" >> "$GITHUB_ENV"
+          echo "TG_REPORT_FORMAT=json" >> "$GITHUB_ENV"
+
+      - id: apply
+        run: terragrunt run --all --filter './accounts/**' --filter './projects/**' -- apply -json-into=tofu-events.json
         env:
           B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
           B2_APPLICATION_KEY_ID: ${{ vars.B2_APPLICATION_KEY_ID }}
@@ -57,6 +63,9 @@ jobs:
           GITHUB_TOKEN: ${{ steps.github.outputs.token }}
           TAILSCALE_AUDIENCE: ${{ vars.TAILSCALE_AUDIENCE }}
           TAILSCALE_OAUTH_CLIENT_ID: ${{ vars.TAILSCALE_OAUTH_CLIENT_ID }}
+
+      - if: ${{ !cancelled() && steps.apply.outcome != 'skipped' }}
+        uses: ./.github/actions/terraform-apply-summary
 
   platform:
     name: Platform
@@ -73,11 +82,20 @@ jobs:
           role-session-name: ${{ github.event_name }}-${{ github.run_id }}-${{ github.job }}
           aws-region: ca-central-1
 
-      - run: terragrunt run --all --filter './platform/**' -- apply
+      - name: Set environment variables
+        run: |
+          echo "TG_REPORT_FILE=$RUNNER_TEMP/terragrunt-report.json" >> "$GITHUB_ENV"
+          echo "TG_REPORT_FORMAT=json" >> "$GITHUB_ENV"
+
+      - id: apply
+        run: terragrunt run --all --filter './platform/**' -- apply -json-into=tofu-events.json
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TAILSCALE_AUDIENCE: ${{ vars.TAILSCALE_AUDIENCE }}
           TAILSCALE_OAUTH_CLIENT_ID: ${{ vars.TAILSCALE_OAUTH_CLIENT_ID }}
+
+      - if: ${{ !cancelled() && steps.apply.outcome != 'skipped' }}
+        uses: ./.github/actions/terraform-apply-summary
 
   applications:
     name: Applications
@@ -94,7 +112,16 @@ jobs:
           role-session-name: ${{ github.event_name }}-${{ github.run_id }}-${{ github.job }}
           aws-region: ca-central-1
 
-      - run: terragrunt run --all --filter './applications/**' -- apply
+      - name: Set environment variables
+        run: |
+          echo "TG_REPORT_FILE=$RUNNER_TEMP/terragrunt-report.json" >> "$GITHUB_ENV"
+          echo "TG_REPORT_FORMAT=json" >> "$GITHUB_ENV"
+
+      - id: apply
+        run: terragrunt run --all --filter './applications/**' -- apply -json-into=tofu-events.json
         env:
           B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
           B2_APPLICATION_KEY_ID: ${{ vars.B2_APPLICATION_KEY_ID }}
+
+      - if: ${{ !cancelled() && steps.apply.outcome != 'skipped' }}
+        uses: ./.github/actions/terraform-apply-summary

@@ -73,19 +73,27 @@ _run command *units:
 
     for filter in {{ units }}; do
         filter="$(sed 's:/*$::' <<< "$filter")"
-        if [[ -f "$filter/terragrunt.hcl" ]]; then
+        if [[ "$filter" = 'bootstrap' ]]; then
+            echo "error: bootstrap must use the 'bootstrap' recipe" >&2
+            echo "  just bootstrap {{ command }}" >&2
+            exit 1
+        elif [[ -f "$filter/terragrunt.hcl" ]]; then
             flags+=(--filter="$filter")
         elif [[ "$(find "$filter" -name terragrunt.hcl -type f ! -path '*/.terragrunt-cache/*' | wc -l)" -gt 0 ]]; then
             flags+=(--filter="$filter/**")
         else
             echo "error: '$filter' is not a unit or a directory containing a unit" >&2
             echo "expected one of:" >&2
-            terragrunt find >&2
+            terragrunt find --as '{{ command }}' >&2
             exit 1
         fi
     done
 
     exec terragrunt run "${flags[@]}" -- "{{ command }}"
+
+[arg("command", pattern="apply|plan")]
+bootstrap command="plan":
+    terragrunt run --working-dir=bootstrap -- '{{ command }}'
 
 # Checks to run in CI
 ci: check-versions check-format lint validate
